@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ListBulb — Log In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* LEFT SIDE */
+    .left {
+      background: linear-gradient(160deg, #0a2e1a 0%, #0d3d24 60%, #1a6b4a 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 50px;
+      position: relative;
+      overflow: hidden;
+    }
+    .left::before {
+      content: "";
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(0,180,166,0.08);
+      border-radius: 50%;
+      top: -100px;
+      left: -100px;
+    }
+    .left::after {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(233,30,140,0.06);
+      border-radius: 50%;
+      bottom: -80px;
+      right: -80px;
+    }
+    .left-logo {
+      font-size: 26px;
+      font-weight: 800;
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .left-logo span { color: #00b4a6; }
+    .left-logo .dot { color: #e91e8c; }
+    .left-middle {
+      position: relative;
+      z-index: 1;
+    }
+    .left-middle h2 {
+      font-size: 42px;
+      font-weight: 800;
+      color: white;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+    .left-middle h2 span { color: #00b4a6; }
+    .left-middle p {
+      font-size: 16px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.7;
+      max-width: 380px;
+    }
+
+    /* Brochure mockup on left */
+    .mini-mockup {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 36px;
+      max-width: 320px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .mini-hero {
+      background: linear-gradient(135deg, #2d5a3d, #00b4a6);
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    .mini-bar {
+      background: #FFD700;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .mini-bar span { font-weight: 700; font-size: 11px; color: #1a1a1a; }
+    .mini-body { padding: 12px 14px; }
+    .mini-body .addr { font-weight: 700; font-size: 12px; color: #1a1a1a; margin-bottom: 3px; }
+    .mini-body .price { color: #e91e8c; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .mini-body .beds { font-size: 11px; color: #888; }
+    .mini-footer {
+      background: #f5f5f5;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #888;
+    }
+    .mini-footer span:last-child { color: #e91e8c; font-weight: 700; }
+
+    /* floating pill */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,180,166,0.15);
+      border: 1px solid rgba(0,180,166,0.3);
+      color: #00b4a6;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 16px;
+    }
+    .pill .blink {
+      width: 7px; height: 7px;
+      background: #00b4a6;
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+    .left-bottom {
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* RIGHT SIDE */
+    .right {
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 70px;
+    }
+    .right-inner { width: 100%; max-width: 360px; }
+    .right-inner h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #0a2e1a;
+      margin-bottom: 6px;
+    }
+    .right-inner .subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 36px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 7px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: all 0.2s;
+      outline: none;
+    }
+    .form-group input:focus {
+      border-color: #00b4a6;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(0,180,166,0.1);
+    }
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: #555;
+      cursor: pointer;
+    }
+    .remember input { width: auto; margin: 0; }
+    .forgot {
+      font-size: 13px;
+      color: #00b4a6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .forgot:hover { color: #008f84; }
+    .btn-login {
+      width: 100%;
+      background: #e91e8c;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      letter-spacing: 0.01em;
+    }
+    .btn-login:hover {
+      background: #c41570;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(233,30,140,0.35);
+    }
+    .divider {
+      text-align: center;
+      color: #ccc;
+      font-size: 13px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: #eee;
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+    .signup-line {
+      text-align: center;
+      font-size: 14px;
+      color: #888;
+    }
+    .signup-line a {
+      color: #e91e8c;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .signup-line a:hover { color: #c41570; }
+    .back-home {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #aaa;
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 40px;
+      transition: color 0.2s;
+    }
+    .back-home:hover { color: #0a2e1a; }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT -->
+  <div class="left">
+    <a href="index.html" class="left-logo"><span class="list">LIST</span><span class="bulb">BULB</span><span class="dot">.</span></a>
+
+    <div class="left-middle">
+      <h2>Welcome<br>back to<br><span>ListBulb.</span></h2>
+      <p>Your listings are waiting. Log in and see your automated brochures ready to download.</p>
+
+      <div class="mini-mockup">
+        <div class="mini-hero">🏠</div>
+        <div class="mini-bar">
+          <span>Ray White</span>
+          <span>For Sale</span>
+        </div>
+        <div class="mini-body">
+          <div class="addr">63 Emerald Drive, Angle Vale SA 5117</div>
+          <div class="price">$849,000 – $899,000</div>
+          <div class="beds">🛏 4 &nbsp; 🛁 2 &nbsp; 🚗 4</div>
+        </div>
+        <div class="mini-footer">
+          <span>Apec Erijok · 0426 164 114</span>
+          <span>Download PDF</span>
+        </div>
+      </div>
+
+      <div class="pill">
+        <div class="blink"></div>
+        Brochure auto-generated in 3 seconds
+      </div>
+    </div>
+
+    <div class="left-bottom">© 2026 ListBulb · Built for Australian Real Estate</div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="right-inner">
+      <a href="index.html" class="back-home">← Back to homepage</a>
+      <h1>Log in to ListBulb</h1>
+      <p class="subtitle">Enter your details to access your dashboard</p>
+
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" placeholder="you@youragency.com.au">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••">
+      </div>
+
+      <div class="form-row">
+        <label class="remember">
+          <input type="checkbox"> Remember me
+        </label>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button class="btn-login" onclick="window.location.href='dashboard.html'">Log In →</button>
+
+      <div class="divider">or</div>
+
+      <div class="signup-line">
+        Don't have an account? <a href="#">Get started free</a>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

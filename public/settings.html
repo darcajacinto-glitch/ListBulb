@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ListBulb — Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#f4f6f4; color:#1a1a1a; }
+
+    /* TOP NAV */
+    .topnav {
+      background:#0a2e1a; padding:0 40px; height:60px;
+      display:flex; align-items:center; justify-content:space-between;
+      position:fixed; width:100%; top:0; z-index:100;
+    }
+    .logo { text-decoration:none; font-weight:900; font-size:22px; letter-spacing:-0.05em; display:flex; }
+    .logo .list { color:white; }
+    .logo .bulb { color:#00b4a6; }
+    .nav-links { display:flex; align-items:center; gap:6px; }
+    .nav-links a {
+      color:rgba(255,255,255,0.65); text-decoration:none; font-size:13px;
+      font-weight:500; padding:8px 14px; border-radius:6px; transition:all 0.2s;
+    }
+    .nav-links a:hover { color:white; background:rgba(255,255,255,0.08); }
+    .nav-links a.active { color:white; background:rgba(0,180,166,0.2); }
+    .btn-logout {
+      background:transparent; border:1px solid rgba(255,255,255,0.2);
+      color:rgba(255,255,255,0.7); padding:7px 14px; border-radius:6px;
+      font-size:12px; cursor:pointer; font-family:'Inter',sans-serif;
+    }
+
+    /* LAYOUT */
+    .page { display:grid; grid-template-columns:240px 1fr; min-height:100vh; margin-top:60px; }
+
+    /* SIDEBAR */
+    .sidebar {
+      background:white; border-right:1px solid #e8ede8;
+      padding:24px 0; position:sticky; top:60px; height:calc(100vh - 60px); overflow-y:auto;
+    }
+    .sidebar-section { margin-bottom:8px; }
+    .sidebar-label {
+      font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em;
+      color:#aaa; padding:0 20px; margin-bottom:6px; margin-top:16px; display:block;
+    }
+    .sidebar-item {
+      display:flex; align-items:center; gap:10px; padding:10px 20px;
+      cursor:pointer; transition:all 0.2s; font-size:13px; font-weight:500;
+      color:#555; border-left:3px solid transparent; text-decoration:none;
+    }
+    .sidebar-item:hover { background:#f4f6f4; color:#0a2e1a; }
+    .sidebar-item.active {
+      background:rgba(0,180,166,0.08); color:#0a2e1a; font-weight:700;
+      border-left-color:#00b4a6;
+    }
+    .sidebar-icon { font-size:16px; }
+
+    /* MAIN CONTENT */
+    .content { padding:36px 40px; max-width:800px; }
+    .content-header { margin-bottom:28px; }
+    .content-header h1 { font-size:24px; font-weight:800; color:#0a2e1a; margin-bottom:4px; }
+    .content-header p { font-size:13px; color:#888; }
+
+    /* CARDS */
+    .card {
+      background:white; border-radius:12px; border:1px solid #e8ede8;
+      padding:28px; margin-bottom:20px;
+    }
+    .card-header {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #f0f0f0;
+    }
+    .card-title { font-size:16px; font-weight:800; color:#0a2e1a; }
+    .card-sub { font-size:12px; color:#888; margin-top:3px; }
+
+    /* FORM */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .form-group { margin-bottom:0; }
+    .form-group.full { grid-column:span 2; }
+    .form-label { font-size:12px; font-weight:600; color:#555; margin-bottom:6px; display:block; }
+    .form-input, .form-select {
+      width:100%; border:1.5px solid #e0e0e0; border-radius:8px;
+      padding:10px 12px; font-size:13px; font-family:'Inter',sans-serif;
+      color:#1a1a1a; background:#fafafa; outline:none; transition:all 0.2s;
+    }
+    .form-input:focus, .form-select:focus { border-color:#00b4a6; background:white; }
+    .form-select { cursor:pointer; }
+
+    /* BUTTONS */
+    .btn-primary {
+      background:#0a2e1a; color:white; border:none; padding:11px 24px;
+      border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;
+      font-family:'Inter',sans-serif; transition:all 0.2s;
+    }
+    .btn-primary:hover { background:#e91e8c; }
+    .btn-secondary {
+      background:white; color:#555; border:1.5px solid #e0e0e0; padding:10px 20px;
+      border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;
+      font-family:'Inter',sans-serif; transition:all 0.2s;
+    }
+    .btn-secondary:hover { border-color:#00b4a6; color:#00b4a6; }
+    .btn-danger {
+      background:white; color:#e53935; border:1.5px solid #e53935; padding:10px 20px;
+      border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;
+      font-family:'Inter',sans-serif; transition:all 0.2s;
+    }
+    .btn-danger:hover { background:#e53935; color:white; }
+    .btn-row { display:flex; gap:10px; margin-top:20px; }
+
+    /* CRM CONNECTION */
+    .crm-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .crm-card {
+      border:2px solid #e8ede8; border-radius:10px; padding:20px;
+      transition:all 0.2s; position:relative;
+    }
+    .crm-card.connected { border-color:#00b4a6; background:rgba(0,180,166,0.04); }
+    .crm-card.disconnected { border-color:#e8ede8; }
+    .crm-logo { font-size:28px; margin-bottom:10px; }
+    .crm-name { font-size:15px; font-weight:700; color:#0a2e1a; margin-bottom:4px; }
+    .crm-desc { font-size:12px; color:#888; margin-bottom:14px; line-height:1.5; }
+    .crm-status {
+      display:inline-flex; align-items:center; gap:5px;
+      font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;
+      margin-bottom:12px;
+    }
+    .crm-status.connected { background:rgba(0,180,166,0.12); color:#00b4a6; }
+    .crm-status.disconnected { background:#f5f5f5; color:#aaa; }
+    .status-dot { width:6px; height:6px; border-radius:50%; }
+    .status-dot.on { background:#00b4a6; animation:pulse 2s infinite; }
+    .status-dot.off { background:#ccc; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .btn-connect-crm {
+      width:100%; padding:9px; border-radius:7px; font-size:12px; font-weight:700;
+      cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s; border:none;
+    }
+    .btn-connect-crm.connect { background:#0a2e1a; color:white; }
+    .btn-connect-crm.connect:hover { background:#e91e8c; }
+    .btn-connect-crm.disconnect { background:white; color:#e53935; border:1.5px solid #e53935; }
+    .btn-connect-crm.disconnect:hover { background:#e53935; color:white; }
+    .crm-api-form { display:none; margin-top:14px; }
+    .crm-api-form.visible { display:block; }
+    .api-input {
+      width:100%; border:1.5px solid #e0e0e0; border-radius:7px;
+      padding:9px 11px; font-size:12px; font-family:'Inter',sans-serif;
+      color:#1a1a1a; background:#fafafa; outline:none; margin-bottom:8px;
+    }
+    .api-input:focus { border-color:#00b4a6; }
+    .btn-save-api {
+      width:100%; background:#00b4a6; color:white; border:none; padding:9px;
+      border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif;
+    }
+
+    /* SOCIAL MEDIA */
+    .social-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .social-card {
+      border:2px solid #e8ede8; border-radius:10px; padding:18px;
+      display:flex; align-items:center; justify-content:space-between; transition:all 0.2s;
+    }
+    .social-card.connected { border-color:#00b4a6; }
+    .social-left { display:flex; align-items:center; gap:12px; }
+    .social-icon { font-size:24px; }
+    .social-name { font-size:14px; font-weight:700; color:#0a2e1a; }
+    .social-account { font-size:11px; color:#888; margin-top:2px; }
+    .btn-social {
+      padding:7px 14px; border-radius:7px; font-size:12px; font-weight:700;
+      cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s; border:none;
+    }
+    .btn-social.connect { background:#0a2e1a; color:white; }
+    .btn-social.connect:hover { background:#e91e8c; }
+    .btn-social.disconnect { background:white; color:#e53935; border:1.5px solid #e53935; }
+
+    /* TEAM */
+    .team-list { display:flex; flex-direction:column; gap:12px; }
+    .team-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px; border:1px solid #e8ede8; border-radius:10px; background:#fafafa;
+    }
+    .team-left { display:flex; align-items:center; gap:12px; }
+    .team-avatar {
+      width:40px; height:40px; border-radius:50%; background:#e8f5ee;
+      display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+    }
+    .team-name { font-size:14px; font-weight:700; color:#0a2e1a; }
+    .team-email { font-size:12px; color:#888; margin-top:2px; }
+    .team-role {
+      font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px;
+    }
+    .team-role.admin { background:rgba(233,30,140,0.1); color:#e91e8c; }
+    .team-role.agent { background:rgba(0,180,166,0.1); color:#00b4a6; }
+    .add-member-form {
+      border:2px dashed #d0ddd0; border-radius:10px; padding:20px;
+      display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end;
+    }
+
+    /* BILLING */
+    .plan-card {
+      border:2px solid #00b4a6; border-radius:12px; padding:24px;
+      background:rgba(0,180,166,0.04); margin-bottom:16px;
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    }
+    .plan-name { font-size:18px; font-weight:800; color:#0a2e1a; margin-bottom:4px; }
+    .plan-price { font-size:28px; font-weight:900; color:#00b4a6; }
+    .plan-price span { font-size:14px; font-weight:400; color:#888; }
+    .plan-features { margin-top:14px; }
+    .plan-feature {
+      display:flex; align-items:center; gap:8px; font-size:13px; color:#444;
+      padding:5px 0; border-bottom:1px solid rgba(0,180,166,0.1);
+    }
+    .plan-feature::before { content:"✓"; color:#00b4a6; font-weight:700; }
+    .usage-bar-wrap { margin-top:16px; }
+    .usage-label { display:flex; justify-content:space-between; font-size:12px; color:#888; margin-bottom:6px; }
+    .usage-bar { height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; }
+    .usage-fill { height:100%; background:linear-gradient(90deg, #00b4a6, #e91e8c); border-radius:4px; }
+
+    /* TOGGLE */
+    .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f0f0f0; }
+    .toggle-info { flex:1; }
+    .toggle-title { font-size:13px; font-weight:600; color:#1a1a1a; }
+    .toggle-desc { font-size:12px; color:#888; margin-top:2px; }
+    .toggle {
+      width:42px; height:24px; background:#e0e0e0; border-radius:12px;
+      position:relative; cursor:pointer; transition:background 0.2s; flex-shrink:0; margin-left:16px;
+    }
+    .toggle.on { background:#00b4a6; }
+    .toggle::after {
+      content:""; position:absolute; width:20px; height:20px;
+      background:white; border-radius:50%; top:2px; left:2px;
+      transition:left 0.2s; box-shadow:0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle.on::after { left:20px; }
+
+    /* HIDDEN SECTIONS */
+    .settings-section { display:none; }
+    .settings-section.active { display:block; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <a href="index.html" class="logo"><span class="list">List</span><span class="bulb">Bulb</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Listings</a>
+      <a href="order.html">🖨️ Orders</a>
+      <a href="template.html">🎨 Templates</a>
+      <a href="approval.html">✅ Approvals</a>
+      <a href="social.html">📱 Social</a>
+      <a href="settings.html" class="active">⚙️ Settings</a>
+    </div>
+    <button class="btn-logout">Log out</button>
+  </nav>
+
+  <div class="page">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <span class="sidebar-label">Account</span>
+      <a class="sidebar-item active" onclick="showSection('agency')">
+        <span class="sidebar-icon">🏢</span> Agency Profile
+      </a>
+      <a class="sidebar-item" onclick="showSection('billing')">
+        <span class="sidebar-icon">💳</span> Billing & Plan
+      </a>
+
+      <span class="sidebar-label">Integrations</span>
+      <a class="sidebar-item" onclick="showSection('crm')">
+        <span class="sidebar-icon">🔗</span> CRM Connections
+      </a>
+      <a class="sidebar-item" onclick="showSection('social')">
+        <span class="sidebar-icon">📱</span> Social Media
+      </a>
+      <a class="sidebar-item" onclick="showSection('suppliers')">
+        <span class="sidebar-icon">🖨️</span> Print Suppliers
+      </a>
+
+      <span class="sidebar-label">Team</span>
+      <a class="sidebar-item" onclick="showSection('team')">
+        <span class="sidebar-icon">👥</span> Team Members
+      </a>
+      <a class="sidebar-item" onclick="showSection('notifications')">
+        <span class="sidebar-icon">🔔</span> Notifications
+      </a>
+
+      <span class="sidebar-label">System</span>
+      <a class="sidebar-item" onclick="showSection('branding')">
+        <span class="sidebar-icon">🎨</span> Branding
+      </a>
+      <a class="sidebar-item" onclick="showSection('security')">
+        <span class="sidebar-icon">🔒</span> Security
+      </a>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- AGENCY PROFILE -->
+      <div class="settings-section active" id="section-agency">
+        <div class="content-header">
+          <h1>Agency Profile</h1>
+          <p>Update your agency details — these appear on all generated brochures and social posts.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Agency Information</div>
+              <div class="card-sub">Basic details about your real estate agency</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Agency Name</label>
+              <input class="form-input" value="Ray White Barossa Valley">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Trading Name</label>
+              <input class="form-input" value="Ray White">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ABN</label>
+              <input class="form-input" placeholder="12 345 678 901">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Real Estate Licence No.</label>
+              <input class="form-input" placeholder="e.g. RLA 12345">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input class="form-input" value="08 8524 0000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" value="barossa@raywhite.com.au">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Website</label>
+              <input class="form-input" value="https://raywhitebarossavalley.com.au">
+            </div>
+            <div class="form-group">
+              <label class="form-label">State</label>
+              <select class="form-select">
+                <option>SA — South Australia</option>
+                <option>NSW — New South Wales</option>
+                <option>VIC — Victoria</option>
+                <option>QLD — Queensland</option>
+                <option>WA — Western Australia</option>
+                <option>TAS — Tasmania</option>
+                <option>NT — Northern Territory</option>
+                <option>ACT — Australian Capital Territory</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Office Address</label>
+              <input class="form-input" value="55 Murray Street, Tanunda SA 5352">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="saved(this)">Save Changes</button>
+            <button class="btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM CONNECTIONS -->
+      <div class="settings-section" id="section-crm">
+        <div class="content-header">
+          <h1>CRM Connections</h1>
+          <p>Connect your real estate CRM so ListBulb can automatically detect new listings and generate brochures.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Available Integrations</div>
+              <div class="card-sub">Connect one or more CRMs — ListBulb supports multiple connections simultaneously</div>
+            </div>
+          </div>
+          <div class="crm-grid">
+
+            <!-- VaultRE -->
+            <div class="crm-card disconnected" id="vaultreCard">
+              <div class="crm-logo">🏠</div>
+              <div class="crm-name">VaultRE</div>
+              <div class="crm-desc">Australia's leading real estate software. Connect to auto-generate brochures the moment a listing goes live.</div>
+              <div class="crm-status disconnected" id="vaultreStatus">
+                <div class="status-dot off"></div> Not Connected
+              </div>
+              <button class="btn-connect-crm connect" onclick="toggleCRM('vaultre')">Connect VaultRE</button>
+              <div class="crm-api-form" id="vaultreForm">
+                <input class="api-input" placeholder="VaultRE API Key">
+                <input class="api-input" placeholder="Agency ID">
+                <input class="api-input" placeholder="Base URL (e.g. https://your-agency.vaultre.com.au)">
+                <button class="btn-save-api" onclick="connectCRM('vaultre')">✅ Save & Connect</button>
+              </div>
+            </div>
+
+            <!-- Reapit -->
+            <div class="crm-card disconnected" id="reapitCard">
+              <div class="crm-logo">🏢</div>
+              <div class="crm-name">Reapit / Agentbox</div>
+              <div class="crm-desc">Australia's #1 CRM for real estate agencies. Instant webhook integration for new listing detection.</div>
+              <div class="crm-status disconnected" id="reapitStatus">
+                <div class="status-dot off"></div> Not Connected
+              </div>
+              <button class="btn-connect-crm connect" onclick="toggleCRM('reapit')">Connect Reapit</button>
+              <div class="crm-api-form" id="reapitForm">
+                <input class="api-input" placeholder="Reapit Client ID">
+                <input class="api-input" placeholder="Reapit Client Secret">
+                <button class="btn-save-api" onclick="connectCRM('reapit')">✅ Save & Connect</button>
+              </div>
+            </div>
+
+            <!-- REST -->
+            <div class="crm-card disconnected" id="restCard">
+              <div class="crm-logo">📋</div>
+              <div class="crm-name">REST Professional</div>
+              <div class="crm-desc">Popular property management software used by Australian agencies for sales and rentals.</div>
+              <div class="crm-status disconnected" id="restStatus">
+                <div class="status-dot off"></div> Not Connected
+              </div>
+              <button class="btn-connect-crm connect" onclick="toggleCRM('rest')">Connect REST</button>
+              <div class="crm-api-form" id="restForm">
+                <input class="api-input" placeholder="REST API Key">
+                <button class="btn-save-api" onclick="connectCRM('rest')">✅ Save & Connect</button>
+              </div>
+            </div>
+
+            <!-- PropertyMe -->
+            <div class="crm-card disconnected" id="propertymeCard">
+              <div class="crm-logo">🏡</div>
+              <div class="crm-name">PropertyMe</div>
+              <div class="crm-desc">Cloud-based property management platform trusted by thousands of Australian agencies.</div>
+              <div class="crm-status disconnected" id="propertymeStatus">
+                <div class="status-dot off"></div> Not Connected
+              </div>
+              <button class="btn-connect-crm connect" onclick="toggleCRM('propertyme')">Connect PropertyMe</button>
+              <div class="crm-api-form" id="propertymeForm">
+                <input class="api-input" placeholder="PropertyMe API Key">
+                <button class="btn-save-api" onclick="connectCRM('propertyme')">✅ Save & Connect</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- SOCIAL MEDIA -->
+      <div class="settings-section" id="section-social">
+        <div class="content-header">
+          <h1>Social Media Connections</h1>
+          <p>Connect your social accounts so ListBulb can auto-post listing content directly.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Connected Accounts</div>
+              <div class="card-sub">Auto-post brochures and listing images to your social channels</div>
+            </div>
+          </div>
+          <div class="social-grid">
+            <div class="social-card" id="fbCard">
+              <div class="social-left">
+                <div class="social-icon">👍</div>
+                <div>
+                  <div class="social-name">Facebook</div>
+                  <div class="social-account" id="fbAccount">Not connected</div>
+                </div>
+              </div>
+              <button class="btn-social connect" onclick="connectSocial('fb','Ray White Barossa Valley')">Connect</button>
+            </div>
+            <div class="social-card" id="igCard">
+              <div class="social-left">
+                <div class="social-icon">📸</div>
+                <div>
+                  <div class="social-name">Instagram</div>
+                  <div class="social-account" id="igAccount">Not connected</div>
+                </div>
+              </div>
+              <button class="btn-social connect" onclick="connectSocial('ig','@raywhitebarossa')">Connect</button>
+            </div>
+            <div class="social-card" id="liCard">
+              <div class="social-left">
+                <div class="social-icon">💼</div>
+                <div>
+                  <div class="social-name">LinkedIn</div>
+                  <div class="social-account" id="liAccount">Not connected</div>
+                </div>
+              </div>
+              <button class="btn-social connect" onclick="connectSocial('li','Ray White Barossa Valley')">Connect</button>
+            </div>
+            <div class="social-card" id="xCard">
+              <div class="social-left">
+                <div class="social-icon">✖️</div>
+                <div>
+                  <div class="social-name">X / Twitter</div>
+                  <div class="social-account" id="xAccount">Not connected</div>
+                </div>
+              </div>
+              <button class="btn-social connect" onclick="connectSocial('x','@raywhitebarossa')">Connect</button>
+            </div>
+            <div class="social-card" id="ytCard">
+              <div class="social-left">
+                <div class="social-icon">▶️</div>
+                <div>
+                  <div class="social-name">YouTube</div>
+                  <div class="social-account" id="ytAccount">Not connected</div>
+                </div>
+              </div>
+              <button class="btn-social connect" onclick="connectSocial('yt','Ray White Barossa Valley')">Connect</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Auto-Post Settings</div>
+              <div class="card-sub">Control when and how ListBulb posts to your social accounts</div>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Auto-post when listing goes live</div>
+              <div class="toggle-desc">Automatically post to all connected accounts when a new listing is detected</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Require agent approval before posting</div>
+              <div class="toggle-desc">Agent must approve the post before it goes live on social media</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Include price in social posts</div>
+              <div class="toggle-desc">Show listing price on auto-generated social media images</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Add ListBulb watermark</div>
+              <div class="toggle-desc">Add a subtle ListBulb badge to generated images</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="btn-row" style="margin-top:20px;">
+            <button class="btn-primary" onclick="saved(this)">Save Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEAM MEMBERS -->
+      <div class="settings-section" id="section-team">
+        <div class="content-header">
+          <h1>Team Members</h1>
+          <p>Manage who has access to your ListBulb account.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Current Team</div>
+              <div class="card-sub">All members have access to listings, brochures and orders</div>
+            </div>
+            <button class="btn-primary" onclick="document.getElementById('addMemberForm').style.display='grid'">+ Add Member</button>
+          </div>
+          <div class="team-list">
+            <div class="team-item">
+              <div class="team-left">
+                <div class="team-avatar">👤</div>
+                <div>
+                  <div class="team-name">Jacinto Darca</div>
+                  <div class="team-email">jaqdarca24@gmail.com</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="team-role admin">Admin</div>
+                <button class="btn-secondary" style="padding:6px 12px;font-size:12px;">Edit</button>
+              </div>
+            </div>
+            <div class="team-item">
+              <div class="team-left">
+                <div class="team-avatar">👤</div>
+                <div>
+                  <div class="team-name">Apec Erijok</div>
+                  <div class="team-email">apec@raywhite.com.au</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="team-role agent">Agent</div>
+                <button class="btn-secondary" style="padding:6px 12px;font-size:12px;">Edit</button>
+                <button class="btn-danger" style="padding:6px 12px;font-size:12px;">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="add-member-form" id="addMemberForm" style="display:none;margin-top:16px;">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="form-input" placeholder="Agent name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" placeholder="agent@agency.com.au">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Role</label>
+              <select class="form-select">
+                <option>Agent</option>
+                <option>Admin</option>
+                <option>View Only</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="saved(this)" style="margin-top:20px;">Send Invite</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BILLING -->
+      <div class="settings-section" id="section-billing">
+        <div class="content-header">
+          <h1>Billing & Plan</h1>
+          <p>Manage your ListBulb subscription and usage.</p>
+        </div>
+        <div class="card">
+          <div class="plan-card">
+            <div>
+              <div class="plan-name">🚀 Professional Plan</div>
+              <div class="plan-price">$149<span>/month AUD</span></div>
+              <div style="font-size:12px;color:#888;margin-top:4px;">Next billing: 12 August 2026</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn-secondary">Change Plan</button>
+              <button class="btn-danger">Cancel Plan</button>
+            </div>
+          </div>
+          <div>
+            <div class="plan-feature">Unlimited brochure generation</div>
+            <div class="plan-feature">VaultRE + Reapit + REST integration</div>
+            <div class="plan-feature">Social media auto-posting</div>
+            <div class="plan-feature">Up to 10 team members</div>
+            <div class="plan-feature">Agent approval workflow</div>
+            <div class="plan-feature">Print supplier connections</div>
+            <div class="plan-feature">Priority support</div>
+          </div>
+          <div class="usage-bar-wrap">
+            <div class="usage-label">
+              <span>Brochures this month</span>
+              <span>12 / Unlimited</span>
+            </div>
+            <div class="usage-bar">
+              <div class="usage-fill" style="width:12%;"></div>
+            </div>
+          </div>
+          <div class="usage-bar-wrap" style="margin-top:12px;">
+            <div class="usage-label">
+              <span>Team members</span>
+              <span>2 / 10</span>
+            </div>
+            <div class="usage-bar">
+              <div class="usage-fill" style="width:20%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="settings-section" id="section-notifications">
+        <div class="content-header">
+          <h1>Notifications</h1>
+          <p>Control how and when ListBulb notifies you and your team.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Email Notifications</div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">New listing detected</div>
+              <div class="toggle-desc">Get notified when a new listing is detected from your CRM</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Brochure auto-generated</div>
+              <div class="toggle-desc">Get notified when a brochure is automatically created</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Agent approves proof</div>
+              <div class="toggle-desc">Get notified when an agent approves or rejects a proof</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Social media post published</div>
+              <div class="toggle-desc">Get notified when a post goes live on social media</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Weekly summary report</div>
+              <div class="toggle-desc">Receive a weekly email summary of all activity</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="btn-row" style="margin-top:20px;">
+            <button class="btn-primary" onclick="saved(this)">Save Preferences</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="settings-section" id="section-security">
+        <div class="content-header">
+          <h1>Security</h1>
+          <p>Manage your account security and access settings.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Change Password</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Current Password</label>
+              <input class="form-input" type="password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input class="form-input" type="password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm New Password</label>
+              <input class="form-input" type="password" placeholder="••••••••">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="saved(this)">Update Password</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Two-Factor Authentication</div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <div class="toggle-title">Enable 2FA</div>
+              <div class="toggle-desc">Add an extra layer of security to your account</div>
+            </div>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" style="color:#e53935;">Danger Zone</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#1a1a1a;">Delete Account</div>
+              <div style="font-size:12px;color:#888;margin-top:3px;">Permanently delete your ListBulb account and all data</div>
+            </div>
+            <button class="btn-danger">Delete Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BRANDING -->
+      <div class="settings-section" id="section-branding">
+        <div class="content-header">
+          <h1>Branding</h1>
+          <p>Upload your agency logo and set brand colors used across all generated materials.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Agency Logo</div>
+          </div>
+          <div style="border:2px dashed #d0ddd0;border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#00b4a6'" onmouseout="this.style.borderColor='#d0ddd0'">
+            <div style="font-size:40px;margin-bottom:12px;">🖼️</div>
+            <div style="font-size:14px;font-weight:600;color:#0a2e1a;margin-bottom:6px;">Drop your logo here</div>
+            <div style="font-size:12px;color:#888;">PNG, SVG or JPG · Recommended 400×200px · Max 5MB</div>
+            <button class="btn-primary" style="margin-top:16px;">Upload Logo</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Brand Colors</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Primary Color</label>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="color" value="#FFD700" style="width:48px;height:40px;border:none;cursor:pointer;border-radius:6px;background:none;">
+                <input class="form-input" value="#FFD700" style="flex:1;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Secondary Color</label>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <input type="color" value="#1a1a1a" style="width:48px;height:40px;border:none;cursor:pointer;border-radius:6px;background:none;">
+                <input class="form-input" value="#1a1a1a" style="flex:1;">
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="saved(this)">Save Branding</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS -->
+      <div class="settings-section" id="section-suppliers">
+        <div class="content-header">
+          <h1>Print Suppliers</h1>
+          <p>Add and manage your preferred print suppliers for orders.</p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Your Suppliers</div>
+              <div class="card-sub">Suppliers you add here will appear in the order workflow</div>
+            </div>
+            <button class="btn-primary" onclick="document.getElementById('addSupplierForm').style.display='grid'">+ Add Supplier</button>
+          </div>
+          <div class="team-list">
+            <div class="team-item">
+              <div class="team-left">
+                <div class="team-avatar">🖨️</div>
+                <div>
+                  <div class="team-name">My Print Supplier</div>
+                  <div class="team-email">orders@supplier.com.au · 08 0000 0000</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button class="btn-secondary" style="padding:6px 12px;font-size:12px;">Edit</button>
+                <button class="btn-danger" style="padding:6px 12px;font-size:12px;">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="add-member-form" id="addSupplierForm" style="display:none;margin-top:16px;">
+            <div class="form-group">
+              <label class="form-label">Supplier Name</label>
+              <input class="form-input" placeholder="e.g. Snap Printing Adelaide">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input class="form-input" placeholder="orders@supplier.com.au">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input class="form-input" placeholder="08 XXXX XXXX">
+            </div>
+            <button class="btn-primary" onclick="saved(this)" style="margin-top:20px;">Save Supplier</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+      document.getElementById('section-' + id).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function toggleCRM(crm) {
+      const form = document.getElementById(crm + 'Form');
+      form.classList.toggle('visible');
+    }
+
+    function connectCRM(crm) {
+      const card = document.getElementById(crm + 'Card');
+      const status = document.getElementById(crm + 'Status');
+      const form = document.getElementById(crm + 'Form');
+      const btn = card.querySelector('.btn-connect-crm');
+      card.classList.remove('disconnected');
+      card.classList.add('connected');
+      status.classList.remove('disconnected');
+      status.classList.add('connected');
+      status.innerHTML = '<div class="status-dot on"></div> Connected';
+      btn.classList.remove('connect');
+      btn.classList.add('disconnect');
+      btn.textContent = 'Disconnect';
+      form.classList.remove('visible');
+      alert('✅ Successfully connected! ListBulb will now auto-detect new listings.');
+    }
+
+    function connectSocial(platform, account) {
+      const card = document.getElementById(platform + 'Card');
+      const accountEl = document.getElementById(platform + 'Account');
+      const btn = card.querySelector('.btn-social');
+      card.classList.add('connected');
+      accountEl.textContent = account;
+      btn.classList.remove('connect');
+      btn.classList.add('disconnect');
+      btn.textContent = 'Disconnect';
+      alert('✅ ' + account + ' connected successfully!');
+    }
+
+    function saved(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✅ Saved!';
+      btn.style.background = '#00b4a6';
+      setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 2000);
+    }
+  </script>
+
+</body>
+</html>

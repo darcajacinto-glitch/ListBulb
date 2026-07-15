@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ListBulb — New Order</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f4f6f4; color: #1a1a1a; }
+
+    /* TOP NAV */
+    .topnav {
+      background: #0a2e1a;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      font-weight: 900;
+      font-size: 24px;
+    }
+    .logo .list { color: #ffffff; }
+    .logo .bulb { color: #00b4a6; }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover { color: white; background: rgba(255,255,255,0.08); }
+    .nav-links a.active { color: white; background: rgba(0,180,166,0.2); }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.7);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* MAIN */
+    .main { margin-top: 60px; padding: 40px; max-width: 900px; margin-left: auto; margin-right: auto; }
+
+    /* PROGRESS BAR */
+    .progress-wrap { margin-bottom: 40px; }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .progress-steps::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #e0e0e0;
+      z-index: 0;
+    }
+    .progress-fill {
+      position: absolute;
+      top: 20px;
+      left: 0;
+      height: 2px;
+      background: #00b4a6;
+      z-index: 1;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+    .step-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      color: #999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+    .step.active .step-circle { background: #00b4a6; color: white; }
+    .step.done .step-circle { background: #0a2e1a; color: white; }
+    .step-label {
+      font-size: 11px;
+      color: #aaa;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .step.active .step-label { color: #00b4a6; }
+    .step.done .step-label { color: #0a2e1a; }
+
+    /* CARDS */
+    .card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e8ede8;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0a2e1a;
+      margin-bottom: 6px;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    /* PRODUCT GRID */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+    .product-card {
+      border: 2px solid #e8ede8;
+      border-radius: 10px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fafafa;
+    }
+    .product-card:hover {
+      border-color: #00b4a6;
+      background: rgba(0,180,166,0.04);
+      transform: translateY(-2px);
+    }
+    .product-card.selected {
+      border-color: #00b4a6;
+      background: rgba(0,180,166,0.08);
+      box-shadow: 0 0 0 3px rgba(0,180,166,0.15);
+    }
+    .product-icon { font-size: 32px; margin-bottom: 10px; }
+    .product-name { font-size: 13px; font-weight: 700; color: #0a2e1a; margin-bottom: 4px; }
+    .product-size { font-size: 11px; color: #888; }
+
+    /* SUPPLIER SECTION */
+    .supplier-list { display: flex; flex-direction: column; gap: 10px; }
+    .supplier-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid #e8ede8;
+      border-radius: 8px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .supplier-item:hover { border-color: #00b4a6; }
+    .supplier-item.selected { border-color: #00b4a6; background: rgba(0,180,166,0.05); }
+    .supplier-left { display: flex; align-items: center; gap: 12px; }
+    .supplier-icon {
+      width: 40px; height: 40px;
+      background: #f0f0f0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .supplier-name { font-size: 14px; font-weight: 700; color: #0a2e1a; }
+    .supplier-detail { font-size: 12px; color: #888; margin-top: 2px; }
+    .supplier-radio {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .supplier-item.selected .supplier-radio {
+      border-color: #00b4a6;
+      background: #00b4a6;
+    }
+    .supplier-item.selected .supplier-radio::after {
+      content: "";
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: white;
+    }
+    .add-supplier {
+      border: 2px dashed #d0ddd0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+      color: #00b4a6;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .add-supplier:hover { background: rgba(0,180,166,0.05); }
+
+    /* TEMPLATE OPTIONS */
+    .template-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .template-option {
+      border: 2px solid #e8ede8;
+      border-radius: 10px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .template-option:hover { border-color: #00b4a6; transform: translateY(-2px); }
+    .template-option.selected { border-color: #00b4a6; background: rgba(0,180,166,0.06); }
+    .template-option-icon { font-size: 36px; margin-bottom: 12px; }
+    .template-option h3 { font-size: 15px; font-weight: 700; color: #0a2e1a; margin-bottom: 6px; }
+    .template-option p { font-size: 12px; color: #888; line-height: 1.6; }
+
+    /* PROOF SECTION */
+    .proof-section { display: flex; flex-direction: column; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: #333; }
+    .form-group input, .form-group textarea, .form-group select {
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      color: #1a1a1a;
+      background: #fafafa;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: #00b4a6;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(0,180,166,0.1);
+    }
+    .form-group textarea { min-height: 80px; resize: vertical; }
+    .notify-options { display: flex; gap: 10px; }
+    .notify-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #555;
+    }
+    .notify-chip.selected { border-color: #00b4a6; color: #00b4a6; background: rgba(0,180,166,0.08); }
+
+    /* SUMMARY */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .summary-item {
+      background: #f8faf8;
+      border: 1px solid #e8ede8;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .summary-label { font-size: 11px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .summary-value { font-size: 15px; font-weight: 700; color: #0a2e1a; }
+
+    /* BUTTONS */
+    .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .btn-back {
+      background: transparent;
+      border: 1.5px solid #e0e0e0;
+      color: #555;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-back:hover { border-color: #999; }
+    .btn-next {
+      background: #0a2e1a;
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-next:hover { background: #e91e8c; }
+    .btn-submit {
+      background: #e91e8c;
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-submit:hover { background: #c41570; }
+
+    /* SUCCESS STATE */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 40px;
+    }
+    .success-icon { font-size: 64px; margin-bottom: 20px; }
+    .success-screen h2 { font-size: 28px; font-weight: 800; color: #0a2e1a; margin-bottom: 10px; }
+    .success-screen p { font-size: 15px; color: #888; margin-bottom: 30px; line-height: 1.7; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #0a2e1a;
+      color: #0a2e1a;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      text-decoration: none;
+    }
+
+    /* HIDDEN */
+    .step-content { display: none; }
+    .step-content.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="topnav">
+    <a href="index.html" class="logo">
+      <span class="list">List</span><span class="bulb">Bulb</span>
+    </a>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Listings</a>
+      <a href="order.html" class="active">🖨️ Orders</a>
+      <a href="template.html">🎨 Templates</a>
+      <a href="approval.html">✅ Approvals</a>
+      <a href="social.html">📱 Social</a>
+      <a href="settings.html">⚙️ Settings</a>
+    </div>
+    <button class="btn-logout">Log out</button>
+  </nav>
+
+  <div class="main" style="margin-top:100px;">
+
+    <!-- PAGE TITLE -->
+    <div style="margin-bottom:32px;">
+      <h1 style="font-size:26px;font-weight:800;color:#0a2e1a;">New Print Order</h1>
+      <p style="font-size:14px;color:#888;margin-top:4px;">Select your product, supplier, and send for agent approval.</p>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div class="progress-steps">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="step active" id="progressStep1">
+          <div class="step-circle">1</div>
+          <div class="step-label">Product</div>
+        </div>
+        <div class="step" id="progressStep2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Supplier</div>
+        </div>
+        <div class="step" id="progressStep3">
+          <div class="step-circle">3</div>
+          <div class="step-label">Template</div>
+        </div>
+        <div class="step" id="progressStep4">
+          <div class="step-circle">4</div>
+          <div class="step-label">Proof & Approval</div>
+        </div>
+        <div class="step" id="progressStep5">
+          <div class="step-circle">5</div>
+          <div class="step-label">Review & Submit</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: PRODUCT TYPE -->
+    <div class="step-content active" id="step1">
+      <div class="card">
+        <div class="card-title">Select Product Type</div>
+        <div class="card-sub">Choose what you need printed for this listing.</div>
+        <div class="product-grid">
+          <div class="product-card" onclick="selectProduct(this, 'Brochure')">
+            <div class="product-icon">📄</div>
+            <div class="product-name">Brochure</div>
+            <div class="product-size">A4 / A5 · Folded or Flat</div>
+          </div>
+          <div class="product-card" onclick="selectProduct(this, 'Window Card')">
+            <div class="product-icon">🪟</div>
+            <div class="product-name">Window Card</div>
+            <div class="product-size">A3 · Landscape</div>
+          </div>
+          <div class="product-card" onclick="selectProduct(this, 'Just Sold Card')">
+            <div class="product-icon">🏷️</div>
+            <div class="product-name">Just Sold Card</div>
+            <div class="product-size">A5 · Portrait</div>
+          </div>
+          <div class="product-card" onclick="selectProduct(this, 'Stockboard')">
+            <div class="product-icon">🪧</div>
+            <div class="product-name">Stockboard</div>
+            <div class="product-size">Custom · Corflute</div>
+          </div>
+          <div class="product-card" onclick="selectProduct(this, 'Property Book')">
+            <div class="product-icon">📚</div>
+            <div class="product-name">Property Book</div>
+            <div class="product-size">A4 · Bound</div>
+          </div>
+          <div class="product-card" onclick="selectProduct(this, 'DL Flyer')">
+            <div class="product-icon">📮</div>
+            <div class="product-name">DL Flyer</div>
+            <div class="product-size">DL · Letterbox</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <div></div>
+        <button class="btn-next" onclick="goToStep(2)">Next: Choose Supplier →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: SUPPLIER -->
+    <div class="step-content" id="step2">
+      <div class="card">
+        <div class="card-title">Select Supplier</div>
+        <div class="card-sub">Choose who will print this order, or add a new supplier.</div>
+        <div class="supplier-list">
+          <div class="supplier-item" onclick="selectSupplier(this, 'My Print Supplier')">
+            <div class="supplier-left">
+              <div class="supplier-icon">🖨️</div>
+              <div>
+                <div class="supplier-name">My Print Supplier</div>
+                <div class="supplier-detail">Added by you · Default supplier</div>
+              </div>
+            </div>
+            <div class="supplier-radio"></div>
+          </div>
+          <div class="add-supplier" onclick="addSupplier()">
+            + Add New Supplier
+          </div>
+        </div>
+      </div>
+
+      <!-- Add supplier form (hidden by default) -->
+      <div class="card" id="addSupplierForm" style="display:none;">
+        <div class="card-title">Add New Supplier</div>
+        <div class="card-sub">Enter your print supplier's details.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group">
+            <label>Supplier Name</label>
+            <input type="text" placeholder="e.g. Snap Printing Adelaide">
+          </div>
+          <div class="form-group">
+            <label>Contact Email</label>
+            <input type="email" placeholder="orders@supplier.com.au">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" placeholder="08 XXXX XXXX">
+          </div>
+          <div class="form-group">
+            <label>Website (optional)</label>
+            <input type="text" placeholder="https://supplier.com.au">
+          </div>
+        </div>
+        <button class="btn-next" style="margin-top:16px;" onclick="saveSupplier()">Save Supplier</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToStep(1)">← Back</button>
+        <button class="btn-next" onclick="goToStep(3)">Next: Choose Template →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: TEMPLATE -->
+    <div class="step-content" id="step3">
+      <div class="card">
+        <div class="card-title">Choose Template Option</div>
+        <div class="card-sub">Use your saved agency template or customise a new one.</div>
+        <div class="template-options">
+          <div class="template-option selected" onclick="selectTemplate(this, 'auto')">
+            <div class="template-option-icon">⚡</div>
+            <h3>Use Auto-Generated Template</h3>
+            <p>ListBulb fills your saved agency template automatically with this listing's details. Ready in seconds.</p>
+          </div>
+          <div class="template-option" onclick="selectTemplate(this, 'custom')">
+            <div class="template-option-icon">🎨</div>
+            <h3>Edit & Customise Template</h3>
+            <p>Open the template editor to adjust fonts, colors, layout, and content before sending for approval.</p>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToStep(2)">← Back</button>
+        <button class="btn-next" onclick="goToStep(4)">Next: Proof & Approval →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: PROOF & APPROVAL -->
+    <div class="step-content" id="step4">
+      <div class="card">
+        <div class="card-title">Send Proof for Agent Approval</div>
+        <div class="card-sub">The agent will receive a proof to review and approve before printing.</div>
+        <div class="proof-section">
+          <div class="form-group">
+            <label>Agent Name</label>
+            <input type="text" id="agentName" placeholder="e.g. Apec Erijok">
+          </div>
+          <div class="form-group">
+            <label>Agent Email</label>
+            <input type="email" id="agentEmail" placeholder="apec@raywhite.com.au">
+          </div>
+          <div class="form-group">
+            <label>Notify Agent Via</label>
+            <div class="notify-options">
+              <div class="notify-chip selected" onclick="toggleNotify(this)">📧 Email</div>
+              <div class="notify-chip selected" onclick="toggleNotify(this)">🔔 In-App</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message to Agent (optional)</label>
+            <textarea placeholder="e.g. Hi Apec, please review and approve this brochure proof for 63 Emerald Drive before we go to print."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Approval Deadline</label>
+            <input type="date" id="deadline">
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToStep(3)">← Back</button>
+        <button class="btn-next" onclick="goToStep(5)">Next: Review & Submit →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: REVIEW & SUBMIT -->
+    <div class="step-content" id="step5">
+      <div class="card">
+        <div class="card-title">Review Your Order</div>
+        <div class="card-sub">Double-check everything before sending for approval.</div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-label">Product</div>
+            <div class="summary-value" id="summaryProduct">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Supplier</div>
+            <div class="summary-value" id="summarySupplier">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Template</div>
+            <div class="summary-value" id="summaryTemplate">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Agent</div>
+            <div class="summary-value" id="summaryAgent">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Notification</div>
+            <div class="summary-value">Email + In-App</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Status After Submit</div>
+            <div class="summary-value" style="color:#e91e8c;">Awaiting Approval</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToStep(4)">← Back</button>
+        <button class="btn-submit" onclick="submitOrder()">Send for Approval 🚀</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div class="card success-screen" id="successScreen">
+      <div class="success-icon">🎉</div>
+      <h2>Order Sent for Approval!</h2>
+      <p>The agent has been notified via email and in-app. Once they approve, you'll be able to print or order from your supplier directly through ListBulb.</p>
+      <div class="success-actions">
+        <a href="dashboard.html" class="btn-outline">← Back to Dashboard</a>
+        <button class="btn-submit" onclick="newOrder()">Create Another Order</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentStep = 1;
+    let selectedProduct = '';
+    let selectedSupplier = '';
+    let selectedTemplate = 'auto';
+
+    function selectProduct(el, name) {
+      document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedProduct = name;
+      document.getElementById('summaryProduct').textContent = name;
+    }
+
+    function selectSupplier(el, name) {
+      document.querySelectorAll('.supplier-item').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedSupplier = name;
+      document.getElementById('summarySupplier').textContent = name;
+    }
+
+    function selectTemplate(el, type) {
+      document.querySelectorAll('.template-option').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTemplate = type;
+      document.getElementById('summaryTemplate').textContent = type === 'auto' ? 'Auto-Generated' : 'Custom Edit';
+    }
+
+    function toggleNotify(el) {
+      el.classList.toggle('selected');
+    }
+
+    function addSupplier() {
+      const form = document.getElementById('addSupplierForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function saveSupplier() {
+      document.getElementById('addSupplierForm').style.display = 'none';
+      alert('Supplier saved! ✅');
+    }
+
+    function goToStep(step) {
+      document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+      document.getElementById('step' + step).classList.add('active');
+
+      // update agent summary
+      const agentName = document.getElementById('agentName').value;
+      const agentEmail = document.getElementById('agentEmail').value;
+      if(agentName) document.getElementById('summaryAgent').textContent = agentName + (agentEmail ? ' · ' + agentEmail : '');
+
+      // progress bar
+      const fills = [0, 0, 25, 50, 75, 100];
+      document.getElementById('progressFill').style.width = fills[step] + '%';
+
+      for(let i = 1; i <= 5; i++) {
+        const el = document.getElementById('progressStep' + i);
+        el.classList.remove('active', 'done');
+        if(i < step) el.classList.add('done');
+        if(i === step) el.classList.add('active');
+      }
+
+      currentStep = step;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitOrder() {
+      document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+      document.getElementById('successScreen').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function newOrder() {
+      document.getElementById('successScreen').style.display = 'none';
+      selectedProduct = '';
+      selectedSupplier = '';
+      selectedTemplate = 'auto';
+      goToStep(1);
+    }
+  </script>
+
+</body>
+</html>
