@@ -1,346 +1,258 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ListBulb — Log In</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      height: 100vh;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ListBulb — Log In</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bulba-light:#8FD9B6;--bulba:#5FAE82;--bulba-dark:#3D7F5C;--bulba-deep:#1F5C30;--bulba-mist:#EAFAEE;
+  --pink-soft:#F4A6C6;--pink:#e91e8c;--pink-dark:#c41570;
+}
+body{
+  font-family:'Inter',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:#f4f7f4;
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(143,217,182,0.32), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(233,30,140,0.20), transparent 38%),
+    radial-gradient(circle at 15% 90%, rgba(244,166,198,0.28), transparent 38%),
+    radial-gradient(circle at 92% 90%, rgba(31,92,48,0.20), transparent 40%),
+    linear-gradient(160deg,#eafaee 0%,#f4f6f4 55%,#f0f0f0 100%);
+  position:relative;
+  overflow:hidden;
+}
+.card{
+  background:white;border-radius:20px;padding:0;width:400px;max-width:92vw;
+  box-shadow:0 30px 80px rgba(0,0,0,0.35);position:relative;z-index:1;overflow:hidden;
+}
+.card-top{
+  height:6px;
+  background:linear-gradient(90deg,var(--bulba-light),var(--bulba-deep),var(--pink));
+}
+.card-body{padding:38px 36px 34px;}
+.logo{font-family:'Poppins',sans-serif;text-align:center;font-weight:800;font-size:27px;letter-spacing:-0.02em;margin-bottom:4px;}
+.logo .list{color:#0a2e1a;}
+.logo .bulb{background:linear-gradient(135deg,var(--bulba-light),var(--bulba-deep));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.logo .dot{color:var(--pink);}
+.subtitle{text-align:center;color:#888;font-size:13px;margin-bottom:16px;}
+.tagline{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:linear-gradient(90deg,rgba(244,166,198,0.16),rgba(95,174,130,0.14));
+  border:1px solid rgba(95,174,130,0.3);
+  color:var(--bulba-deep);font-size:11.5px;font-weight:700;
+  padding:7px 12px;border-radius:20px;margin:0 auto 26px;width:fit-content;
+}
+.tagline .dot-live{width:6px;height:6px;border-radius:50%;background:var(--pink);animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
 
-    /* LEFT SIDE */
-    .left {
-      background: linear-gradient(160deg, #0a2e1a 0%, #0d3d24 60%, #1a6b4a 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 50px;
-      position: relative;
-      overflow: hidden;
-    }
-    .left::before {
-      content: "";
-      position: absolute;
-      width: 400px;
-      height: 400px;
-      background: rgba(0,180,166,0.08);
-      border-radius: 50%;
-      top: -100px;
-      left: -100px;
-    }
-    .left::after {
-      content: "";
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      background: rgba(233,30,140,0.06);
-      border-radius: 50%;
-      bottom: -80px;
-      right: -80px;
-    }
-    .left-logo {
-      font-size: 26px;
-      font-weight: 800;
-      color: white;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-      z-index: 1;
-    }
-    .left-logo span { color: #00b4a6; }
-    .left-logo .dot { color: #e91e8c; }
-    .left-middle {
-      position: relative;
-      z-index: 1;
-    }
-    .left-middle h2 {
-      font-size: 42px;
-      font-weight: 800;
-      color: white;
-      line-height: 1.15;
-      margin-bottom: 16px;
-      letter-spacing: -0.02em;
-    }
-    .left-middle h2 span { color: #00b4a6; }
-    .left-middle p {
-      font-size: 16px;
-      color: rgba(255,255,255,0.65);
-      line-height: 1.7;
-      max-width: 380px;
-    }
+.tabs{display:flex;background:#f5f5f5;border-radius:10px;padding:4px;margin-bottom:22px;}
+.tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:#888;transition:all 0.15s;}
+.tab.active{background:white;color:var(--bulba-deep);box-shadow:0 2px 6px rgba(0,0,0,0.08);position:relative;}
+.tab.active::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--pink),var(--bulba));}
 
-    /* Brochure mockup on left */
-    .mini-mockup {
-      background: white;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-top: 36px;
-      max-width: 320px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    }
-    .mini-hero {
-      background: linear-gradient(135deg, #2d5a3d, #00b4a6);
-      height: 110px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-    }
-    .mini-bar {
-      background: #FFD700;
-      padding: 8px 14px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .mini-bar span { font-weight: 700; font-size: 11px; color: #1a1a1a; }
-    .mini-body { padding: 12px 14px; }
-    .mini-body .addr { font-weight: 700; font-size: 12px; color: #1a1a1a; margin-bottom: 3px; }
-    .mini-body .price { color: #e91e8c; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
-    .mini-body .beds { font-size: 11px; color: #888; }
-    .mini-footer {
-      background: #f5f5f5;
-      padding: 8px 14px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: #888;
-    }
-    .mini-footer span:last-child { color: #e91e8c; font-weight: 700; }
+label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:6px;}
+input{width:100%;border:1.5px solid #e0e0e0;border-radius:10px;padding:12px 14px;font-size:14px;font-family:'Inter',sans-serif;outline:none;margin-bottom:16px;transition:all 0.15s;background:#fafafa;}
+input:focus{border-color:var(--bulba);background:white;box-shadow:0 0 0 3px rgba(95,174,130,0.14);}
 
-    /* floating pill */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0,180,166,0.15);
-      border: 1px solid rgba(0,180,166,0.3);
-      color: #00b4a6;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      margin-top: 16px;
-    }
-    .pill .blink {
-      width: 7px; height: 7px;
-      background: #00b4a6;
-      border-radius: 50%;
-      animation: blink 1.5s infinite;
-    }
-    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+.form-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;margin-top:-6px;}
+.remember{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#555;cursor:pointer;}
+.remember input{width:auto;margin:0;accent-color:var(--pink);}
+.forgot{font-size:12.5px;color:var(--pink);text-decoration:none;font-weight:700;cursor:pointer;}
+.forgot:hover{color:var(--pink-dark);}
 
-    .left-bottom {
-      font-size: 12px;
-      color: rgba(255,255,255,0.35);
-      position: relative;
-      z-index: 1;
-    }
+.btn{width:100%;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:white;border:none;padding:13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 6px 18px rgba(233,30,140,0.3);}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(233,30,140,0.4);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.msg{font-size:12.5px;text-align:center;margin-top:12px;line-height:1.5;min-height:18px;}
+.msg.err{color:var(--pink-dark);}
+.msg.ok{color:var(--bulba-deep);font-weight:600;}
 
-    /* RIGHT SIDE */
-    .right {
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 60px 70px;
-    }
-    .right-inner { width: 100%; max-width: 360px; }
-    .right-inner h1 {
-      font-size: 28px;
-      font-weight: 800;
-      color: #0a2e1a;
-      margin-bottom: 6px;
-    }
-    .right-inner .subtitle {
-      font-size: 14px;
-      color: #888;
-      margin-bottom: 36px;
-    }
-    .form-group { margin-bottom: 18px; }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 7px;
-    }
-    .form-group input {
-      width: 100%;
-      padding: 13px 16px;
-      border: 1.5px solid #e0e0e0;
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: 'Inter', sans-serif;
-      color: #1a1a1a;
-      background: #fafafa;
-      transition: all 0.2s;
-      outline: none;
-    }
-    .form-group input:focus {
-      border-color: #00b4a6;
-      background: white;
-      box-shadow: 0 0 0 3px rgba(0,180,166,0.1);
-    }
-    .form-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-    .remember {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      color: #555;
-      cursor: pointer;
-    }
-    .remember input { width: auto; margin: 0; }
-    .forgot {
-      font-size: 13px;
-      color: #00b4a6;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .forgot:hover { color: #008f84; }
-    .btn-login {
-      width: 100%;
-      background: #e91e8c;
-      color: white;
-      border: none;
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      transition: all 0.2s;
-      letter-spacing: 0.01em;
-    }
-    .btn-login:hover {
-      background: #c41570;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(233,30,140,0.35);
-    }
-    .divider {
-      text-align: center;
-      color: #ccc;
-      font-size: 13px;
-      margin: 24px 0;
-      position: relative;
-    }
-    .divider::before, .divider::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      width: 42%;
-      height: 1px;
-      background: #eee;
-    }
-    .divider::before { left: 0; }
-    .divider::after { right: 0; }
-    .signup-line {
-      text-align: center;
-      font-size: 14px;
-      color: #888;
-    }
-    .signup-line a {
-      color: #e91e8c;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .signup-line a:hover { color: #c41570; }
-    .back-home {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: #aaa;
-      text-decoration: none;
-      font-size: 13px;
-      margin-bottom: 40px;
-      transition: color 0.2s;
-    }
-    .back-home:hover { color: #0a2e1a; }
-  </style>
+.divider{text-align:center;color:#ccc;font-size:12px;margin:22px 0;position:relative;}
+.divider::before,.divider::after{content:"";position:absolute;top:50%;width:40%;height:1px;background:#eee;}
+.divider::before{left:0;}.divider::after{right:0;}
+.oauth-row{display:flex;gap:10px;}
+.btn-oauth{
+  flex:1;background:white;border:1.5px solid #e5e5e5;border-radius:10px;padding:11px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:12.5px;font-weight:600;color:#333;cursor:pointer;transition:all 0.15s;
+}
+.btn-oauth:hover{border-color:var(--bulba);box-shadow:0 4px 14px rgba(95,174,130,0.18);transform:translateY(-1px);}
+
+.signup-line{text-align:center;font-size:13px;color:#888;margin-top:20px;}
+.signup-line a{color:var(--pink);font-weight:700;text-decoration:none;cursor:pointer;}
+.signup-line a:hover{color:var(--pink-dark);}
+</style>
 </head>
 <body>
 
-  <!-- LEFT -->
-  <div class="left">
-    <a href="index.html" class="left-logo"><span class="list">LIST</span><span class="bulb">BULB</span><span class="dot">.</span></a>
+<div class="card">
+  <div class="card-top"></div>
+  <div class="card-body">
+    <div class="logo"><span class="list">List</span><span class="bulb">Bulb</span><span class="dot">.</span></div>
+    <div class="subtitle">Real estate brochures, made fast.</div>
+    <div class="tagline"><span class="dot-live"></span>Brochures auto-generated in seconds</div>
 
-    <div class="left-middle">
-      <h2>Welcome<br>back to<br><span>ListBulb.</span></h2>
-      <p>Your listings are waiting. Log in and see your automated brochures ready to download.</p>
-
-      <div class="mini-mockup">
-        <div class="mini-hero">🏠</div>
-        <div class="mini-bar">
-          <span>Ray White</span>
-          <span>For Sale</span>
-        </div>
-        <div class="mini-body">
-          <div class="addr">63 Emerald Drive, Angle Vale SA 5117</div>
-          <div class="price">$849,000 – $899,000</div>
-          <div class="beds">🛏 4 &nbsp; 🛁 2 &nbsp; 🚗 4</div>
-        </div>
-        <div class="mini-footer">
-          <span>Apec Erijok · 0426 164 114</span>
-          <span>Download PDF</span>
-        </div>
-      </div>
-
-      <div class="pill">
-        <div class="blink"></div>
-        Brochure auto-generated in 3 seconds
-      </div>
+    <div class="tabs" id="loginTabs">
+      <div class="tab active" id="tabLogin" onclick="setMode('login')">Log In</div>
+      <div class="tab" id="tabSignup" onclick="setMode('signup')">Sign Up</div>
     </div>
 
-    <div class="left-bottom">© 2026 ListBulb · Built for Australian Real Estate</div>
-  </div>
+    <div id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@agency.com">
 
-  <!-- RIGHT -->
-  <div class="right">
-    <div class="right-inner">
-      <a href="index.html" class="back-home">← Back to homepage</a>
-      <h1>Log in to ListBulb</h1>
-      <p class="subtitle">Enter your details to access your dashboard</p>
-
-      <div class="form-group">
-        <label>Email address</label>
-        <input type="email" placeholder="you@youragency.com.au">
-      </div>
-
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" placeholder="••••••••">
-      </div>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
 
       <div class="form-row">
-        <label class="remember">
-          <input type="checkbox"> Remember me
-        </label>
-        <a href="#" class="forgot">Forgot password?</a>
+        <label class="remember"><input type="checkbox" id="rememberMe" checked> Remember me</label>
+        <a class="forgot" onclick="handleForgotPassword()">Forgot password?</a>
       </div>
 
-      <button class="btn-login" onclick="window.location.href='dashboard.html'">Log In →</button>
+      <button class="btn" id="submitBtn" onclick="handleSubmit()">Log In</button>
+      <div class="msg" id="msg"></div>
 
-      <div class="divider">or</div>
-
-      <div class="signup-line">
-        Don't have an account? <a href="#">Get started free</a>
+      <div class="divider">or continue with</div>
+      <div class="oauth-row">
+        <button class="btn-oauth" onclick="loginWithGoogle()">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.4 0-13.7 4.1-17 10.1z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-2.1 14.1-5.6l-6.5-5.5c-2 1.4-4.6 2.3-7.6 2.3-5.2 0-9.6-3.3-11.3-8l-6.6 5.1C9.9 39.6 16.4 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.5 5.5C41.5 36 44 30.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+          Google
+        </button>
+        <button class="btn-oauth" onclick="loginWithMicrosoft()">
+          <svg width="16" height="16" viewBox="0 0 23 23"><rect x="1" y="1" width="10" height="10" fill="#f25022"/><rect x="12" y="1" width="10" height="10" fill="#7fba00"/><rect x="1" y="12" width="10" height="10" fill="#00a4ef"/><rect x="12" y="12" width="10" height="10" fill="#ffb900"/></svg>
+          Microsoft
+        </button>
       </div>
+
+      <div class="signup-line" id="signupLine">Don't have an account? <a onclick="setMode('signup')">Get started free</a></div>
+    </div>
+
+    <!-- Shown only when arriving via a "Forgot password" email link -->
+    <div id="resetForm" style="display:none;">
+      <p style="font-size:13px;color:#888;margin-bottom:18px;line-height:1.5;">Enter a new password for your account.</p>
+      <label for="newPassword">New Password</label>
+      <input id="newPassword" type="password" placeholder="••••••••">
+      <label for="confirmNewPassword">Confirm New Password</label>
+      <input id="confirmNewPassword" type="password" placeholder="••••••••">
+      <button class="btn" id="resetSubmitBtn" onclick="handlePasswordReset()">Set New Password</button>
+      <div class="msg" id="resetMsg"></div>
     </div>
   </div>
+</div>
 
+<script>
+const SUPABASE_URL='https://gpucbiwbxofllzexbtyy.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWNiaXdieG9mbGx6ZXhidHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3MzQyNjEsImV4cCI6MjEwMTMxMDI2MX0.DAW3PdZmOwtyLO_xi-EOVdx-qm_caK1Zkeb66AVsxp0';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let mode='login';
+function setMode(m){
+  mode=m;
+  document.getElementById('tabLogin').classList.toggle('active',m==='login');
+  document.getElementById('tabSignup').classList.toggle('active',m==='signup');
+  document.getElementById('submitBtn').textContent=m==='login'?'Log In':'Create Account';
+  document.getElementById('signupLine').innerHTML=m==='login'
+    ?'Don\'t have an account? <a onclick="setMode(\'signup\')">Get started free</a>'
+    :'Already have an account? <a onclick="setMode(\'login\')">Log in</a>';
+  document.getElementById('msg').textContent='';
+}
+
+async function handleSubmit(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const msg=document.getElementById('msg');
+  const btn=document.getElementById('submitBtn');
+  if(!email||!password){msg.className='msg err';msg.textContent='Enter your email and password.';return;}
+
+  btn.disabled=true;
+  msg.className='msg';msg.textContent='';
+
+  try{
+    if(mode==='signup'){
+      const{data,error}=await sb.auth.signUp({email,password});
+      if(error)throw error;
+      if(data.session){
+        window.location.href='dashboard.html';
+      }else{
+        msg.className='msg ok';
+        msg.textContent='Account created! Check your email to confirm, then log in.';
+        setMode('login');
+      }
+    }else{
+      const{error}=await sb.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      window.location.href='dashboard.html';
+    }
+  }catch(err){
+    msg.className='msg err';
+    msg.textContent=err.message||'Something went wrong. Try again.';
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+async function handleForgotPassword(){
+  const email=document.getElementById('email').value.trim();
+  const msg=document.getElementById('msg');
+  if(!email){alert('Enter your email in the field above first, then click "Forgot password?" again.');return;}
+  msg.className='msg';msg.textContent='Sending...';
+  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/login.html'});
+  if(error){
+    msg.className='msg err';msg.textContent=error.message;
+    alert('❌ Could not send reset email: '+error.message);
+    return;
+  }
+  msg.className='msg ok';
+  msg.textContent='If an account exists for that email, a reset link was sent.';
+  alert('📧 If an account exists for '+email+', a password reset link has just been sent.\n\nCheck your inbox (and spam folder) — it may take a minute to arrive.');
+}
+
+async function loginWithGoogle(){
+  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/dashboard.html'}});
+  if(error){document.getElementById('msg').className='msg err';document.getElementById('msg').textContent=error.message||'Google sign-in failed.';}
+}
+async function loginWithMicrosoft(){
+  const{error}=await sb.auth.signInWithOAuth({provider:'azure',options:{redirectTo:window.location.origin+'/dashboard.html',scopes:'email'}});
+  if(error){document.getElementById('msg').className='msg err';document.getElementById('msg').textContent=error.message||'Microsoft sign-in failed.';}
+}
+
+async function handlePasswordReset(){
+  const newPw=document.getElementById('newPassword').value;
+  const confirmPw=document.getElementById('confirmNewPassword').value;
+  const msg=document.getElementById('resetMsg');
+  const btn=document.getElementById('resetSubmitBtn');
+  if(!newPw||newPw.length<6){msg.className='msg err';msg.textContent='Password must be at least 6 characters.';return;}
+  if(newPw!==confirmPw){msg.className='msg err';msg.textContent='Passwords do not match.';return;}
+  btn.disabled=true;
+  const{error}=await sb.auth.updateUser({password:newPw});
+  btn.disabled=false;
+  if(error){msg.className='msg err';msg.textContent=error.message;return;}
+  msg.className='msg ok';
+  msg.textContent='Password updated! Redirecting to your dashboard...';
+  setTimeout(()=>window.location.href='dashboard.html',1500);
+}
+
+// Detect password-recovery links and swap to the reset form
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){
+    document.getElementById('loginTabs').style.display='none';
+    document.getElementById('loginForm').style.display='none';
+    document.getElementById('resetForm').style.display='block';
+  }
+});
+
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')handleSubmit();});
+
+// If already logged in, skip straight to the dashboard — but not if this is a password-recovery link
+(async()=>{
+  const isRecovery=window.location.hash.includes('type=recovery');
+  if(isRecovery)return;
+  const{data:{session}}=await sb.auth.getSession();
+  if(session)window.location.href='dashboard.html';
+})();
+</script>
 </body>
 </html>

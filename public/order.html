@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ListBulb — New Order</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root{
+      --bulba-light:#8FD9B6; --bulba:#5FAE82; --bulba-dark:#3D7F5C; --bulba-deep:#1F5C30;
+      --pink-soft:#F4A6C6; --pink:#e91e8c; --pink-dark:#c41570;
+    }
     body { font-family: 'Inter', sans-serif; background: #f4f6f4; color: #1a1a1a; }
 
     /* TOP NAV */
@@ -23,17 +28,22 @@
       z-index: 100;
     }
     .logo {
+      font-family: 'Poppins', sans-serif;
       text-decoration: none;
       display: flex;
       align-items: center;
       gap: 0;
-      letter-spacing: -0.05em;
-      text-transform: uppercase;
-      font-weight: 900;
-      font-size: 24px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      font-size: 22px;
     }
     .logo .list { color: #ffffff; }
-    .logo .bulb { color: #00b4a6; }
+    .logo .bulb {
+      background: linear-gradient(135deg, var(--bulba-light), var(--bulba-deep));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
     .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-links a {
       color: rgba(255,255,255,0.65);
@@ -45,7 +55,7 @@
       transition: all 0.2s;
     }
     .nav-links a:hover { color: white; background: rgba(255,255,255,0.08); }
-    .nav-links a.active { color: white; background: rgba(0,180,166,0.2); }
+    .nav-links a.active { color: white; background: rgba(95,174,130,0.25); }
     .btn-logout {
       background: transparent;
       border: 1px solid rgba(255,255,255,0.2);
@@ -55,7 +65,9 @@
       font-size: 12px;
       cursor: pointer;
       font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
     }
+    .btn-logout:hover { border-color: var(--pink); color: var(--pink); }
 
     /* MAIN */
     .main { margin-top: 60px; padding: 40px; max-width: 900px; margin-left: auto; margin-right: auto; }
@@ -83,7 +95,7 @@
       top: 20px;
       left: 0;
       height: 2px;
-      background: #00b4a6;
+      background: linear-gradient(90deg, var(--bulba-light), var(--bulba-deep));
       z-index: 1;
       transition: width 0.4s ease;
       width: 0%;
@@ -109,7 +121,7 @@
       font-weight: 700;
       transition: all 0.3s;
     }
-    .step.active .step-circle { background: #00b4a6; color: white; }
+    .step.active .step-circle { background: var(--bulba); color: white; }
     .step.done .step-circle { background: #0a2e1a; color: white; }
     .step-label {
       font-size: 11px;
@@ -118,7 +130,7 @@
       text-align: center;
       white-space: nowrap;
     }
-    .step.active .step-label { color: #00b4a6; }
+    .step.active .step-label { color: var(--bulba-deep); }
     .step.done .step-label { color: #0a2e1a; }
 
     /* CARDS */
@@ -130,6 +142,7 @@
       margin-bottom: 24px;
     }
     .card-title {
+      font-family: 'Poppins', sans-serif;
       font-size: 18px;
       font-weight: 800;
       color: #0a2e1a;
@@ -158,14 +171,14 @@
       background: #fafafa;
     }
     .product-card:hover {
-      border-color: #00b4a6;
-      background: rgba(0,180,166,0.04);
+      border-color: var(--bulba);
+      background: rgba(95,174,130,0.05);
       transform: translateY(-2px);
     }
     .product-card.selected {
-      border-color: #00b4a6;
-      background: rgba(0,180,166,0.08);
-      box-shadow: 0 0 0 3px rgba(0,180,166,0.15);
+      border-color: var(--bulba);
+      background: rgba(95,174,130,0.1);
+      box-shadow: 0 0 0 3px rgba(95,174,130,0.18);
     }
     .product-icon { font-size: 32px; margin-bottom: 10px; }
     .product-name { font-size: 13px; font-weight: 700; color: #0a2e1a; margin-bottom: 4px; }
@@ -183,8 +196,8 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .supplier-item:hover { border-color: #00b4a6; }
-    .supplier-item.selected { border-color: #00b4a6; background: rgba(0,180,166,0.05); }
+    .supplier-item:hover { border-color: var(--bulba); }
+    .supplier-item.selected { border-color: var(--bulba); background: rgba(95,174,130,0.06); }
     .supplier-left { display: flex; align-items: center; gap: 12px; }
     .supplier-icon {
       width: 40px; height: 40px;
@@ -207,8 +220,8 @@
       transition: all 0.2s;
     }
     .supplier-item.selected .supplier-radio {
-      border-color: #00b4a6;
-      background: #00b4a6;
+      border-color: var(--bulba);
+      background: var(--bulba);
     }
     .supplier-item.selected .supplier-radio::after {
       content: "";
@@ -221,13 +234,13 @@
       border-radius: 8px;
       padding: 14px 16px;
       text-align: center;
-      color: #00b4a6;
+      color: var(--bulba-deep);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .add-supplier:hover { background: rgba(0,180,166,0.05); }
+    .add-supplier:hover { background: rgba(95,174,130,0.06); }
 
     /* TEMPLATE OPTIONS */
     .template-options {
@@ -243,10 +256,10 @@
       transition: all 0.2s;
       text-align: center;
     }
-    .template-option:hover { border-color: #00b4a6; transform: translateY(-2px); }
-    .template-option.selected { border-color: #00b4a6; background: rgba(0,180,166,0.06); }
+    .template-option:hover { border-color: var(--bulba); transform: translateY(-2px); }
+    .template-option.selected { border-color: var(--bulba); background: rgba(95,174,130,0.08); }
     .template-option-icon { font-size: 36px; margin-bottom: 12px; }
-    .template-option h3 { font-size: 15px; font-weight: 700; color: #0a2e1a; margin-bottom: 6px; }
+    .template-option h3 { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; color: #0a2e1a; margin-bottom: 6px; }
     .template-option p { font-size: 12px; color: #888; line-height: 1.6; }
 
     /* PROOF SECTION */
@@ -265,9 +278,9 @@
       transition: all 0.2s;
     }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      border-color: #00b4a6;
+      border-color: var(--bulba);
       background: white;
-      box-shadow: 0 0 0 3px rgba(0,180,166,0.1);
+      box-shadow: 0 0 0 3px rgba(95,174,130,0.14);
     }
     .form-group textarea { min-height: 80px; resize: vertical; }
     .notify-options { display: flex; gap: 10px; }
@@ -284,7 +297,7 @@
       transition: all 0.2s;
       color: #555;
     }
-    .notify-chip.selected { border-color: #00b4a6; color: #00b4a6; background: rgba(0,180,166,0.08); }
+    .notify-chip.selected { border-color: var(--bulba); color: var(--bulba-deep); background: rgba(95,174,130,0.1); }
 
     /* SUMMARY */
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -327,9 +340,9 @@
       align-items: center;
       gap: 8px;
     }
-    .btn-next:hover { background: #e91e8c; }
+    .btn-next:hover { background: var(--pink); }
     .btn-submit {
-      background: #e91e8c;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
       color: white;
       border: none;
       padding: 14px 36px;
@@ -339,8 +352,9 @@
       cursor: pointer;
       font-family: 'Inter', sans-serif;
       transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(233,30,140,0.3);
     }
-    .btn-submit:hover { background: #c41570; }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(233,30,140,0.4); }
 
     /* SUCCESS STATE */
     .success-screen {
@@ -349,7 +363,7 @@
       padding: 60px 40px;
     }
     .success-icon { font-size: 64px; margin-bottom: 20px; }
-    .success-screen h2 { font-size: 28px; font-weight: 800; color: #0a2e1a; margin-bottom: 10px; }
+    .success-screen h2 { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800; color: #0a2e1a; margin-bottom: 10px; }
     .success-screen p { font-size: 15px; color: #888; margin-bottom: 30px; line-height: 1.7; max-width: 400px; margin-left: auto; margin-right: auto; }
     .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn-outline {
@@ -385,14 +399,14 @@
       <a href="social.html">📱 Social</a>
       <a href="settings.html">⚙️ Settings</a>
     </div>
-    <button class="btn-logout">Log out</button>
+    <button class="btn-logout" onclick="logoutUser()">Log out</button>
   </nav>
 
   <div class="main" style="margin-top:100px;">
 
     <!-- PAGE TITLE -->
     <div style="margin-bottom:32px;">
-      <h1 style="font-size:26px;font-weight:800;color:#0a2e1a;">New Print Order</h1>
+      <h1 style="font-family:'Poppins',sans-serif;font-size:26px;font-weight:800;color:#0a2e1a;">New Print Order</h1>
       <p style="font-size:14px;color:#888;margin-top:4px;">Select your product, supplier, and send for agent approval.</p>
     </div>
 
@@ -609,7 +623,7 @@
           </div>
           <div class="summary-item">
             <div class="summary-label">Status After Submit</div>
-            <div class="summary-value" style="color:#e91e8c;">Awaiting Approval</div>
+            <div class="summary-value" style="color:var(--pink);">Awaiting Approval</div>
           </div>
         </div>
       </div>
@@ -633,6 +647,23 @@
   </div>
 
   <script>
+    const SUPABASE_URL='https://gpucbiwbxofllzexbtyy.supabase.co';
+    const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWNiaXdieG9mbGx6ZXhidHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3MzQyNjEsImV4cCI6MjEwMTMxMDI2MX0.DAW3PdZmOwtyLO_xi-EOVdx-qm_caK1Zkeb66AVsxp0';
+    const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+    async function logoutUser(){
+      if(!confirm('Log out?'))return;
+      await sb.auth.signOut();
+      window.location.href='login.html';
+    }
+
+    (async()=>{
+      const{data:{session}}=await sb.auth.getSession();
+      if(!session){
+        window.location.href='login.html';
+      }
+    })();
+
     let currentStep = 1;
     let selectedProduct = '';
     let selectedSupplier = '';

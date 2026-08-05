@@ -4,76 +4,89 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ListBulb — From listing to brochure, in seconds.</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Inter', sans-serif; background: #0a2e1a; color: white; min-height: 100vh; }
+    :root{
+      --bulba-light:#8FD9B6; --bulba:#5FAE82; --bulba-dark:#3D7F5C; --bulba-deep:#1F5C30;
+      --pink-soft:#F4A6C6; --pink:#e91e8c; --pink-dark:#c41570;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1a1a1a;
+      background: #f4f7f4;
+      background-image:
+        radial-gradient(circle at 8% 10%, rgba(143,217,182,0.24), transparent 38%),
+        radial-gradient(circle at 92% 8%, rgba(233,30,140,0.14), transparent 36%),
+        radial-gradient(circle at 10% 92%, rgba(244,166,198,0.18), transparent 36%),
+        radial-gradient(circle at 95% 85%, rgba(143,217,182,0.20), transparent 38%),
+        linear-gradient(160deg,#eafaee 0%,#f4f6f4 55%,#f0f0f0 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
 
     /* LOGO */
     .logo {
+      font-family: 'Poppins', sans-serif;
       text-decoration: none;
       display: flex;
       align-items: center;
       gap: 0;
-      letter-spacing: -0.05em;
-      text-transform: uppercase;
-      font-weight: 900;
-      font-size: 28px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      font-size: 24px;
       line-height: 1;
     }
-    .logo .list { color: #ffffff; }
+    .logo .list { color: #0a2e1a; }
     .logo .bulb {
-      color: #00b4a6;
-      text-shadow: 0 0 20px rgba(0,180,166,0.5);
+      background: linear-gradient(135deg, var(--bulba-light), var(--bulba-deep));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
-    .logo .dot {
-      color: #e91e8c;
-      font-size: 36px;
-      text-shadow: 0 0 16px rgba(233,30,140,0.7);
-      line-height: 1;
-    }
+    .logo .dot { color: var(--pink); font-size: 30px; line-height: 1; }
 
     /* NAV */
     nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 60px;
+      padding: 16px 56px;
       position: fixed;
       width: 100%;
       top: 0;
       z-index: 100;
-      background: rgba(10,46,26,0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(0,180,166,0.2);
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(95,174,130,0.15);
     }
     .nav-links { display: flex; gap: 30px; align-items: center; }
     .nav-links a {
-      color: rgba(255,255,255,0.75);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: white; }
-    .btn-nav {
-      background: #e91e8c;
-      color: white;
-      padding: 10px 22px;
-      border-radius: 6px;
+      color: #555;
       text-decoration: none;
       font-size: 14px;
       font-weight: 600;
-      transition: background 0.2s;
+      transition: color 0.2s;
     }
-    .btn-nav:hover { background: #c41570; }
+    .nav-links a:hover { color: var(--bulba-deep); }
+    .btn-nav {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: white !important;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(233,30,140,0.28);
+      transition: all 0.2s;
+    }
+    .btn-nav:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(233,30,140,0.38); }
 
     /* HERO */
     .hero {
-      min-height: 100vh;
       display: flex;
       align-items: center;
-      padding: 120px 60px 80px;
+      padding: 150px 56px 90px;
       gap: 60px;
       max-width: 1300px;
       margin: 0 auto;
@@ -83,85 +96,85 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(0,180,166,0.15);
-      border: 1px solid rgba(0,180,166,0.4);
-      color: #00b4a6;
-      padding: 6px 14px;
+      background: linear-gradient(90deg, rgba(244,166,198,0.18), rgba(95,174,130,0.16));
+      border: 1px solid rgba(95,174,130,0.35);
+      color: var(--bulba-deep);
+      padding: 7px 14px;
       border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       margin-bottom: 24px;
     }
-    .hero-badge .dot { width: 6px; height: 6px; background: #00b4a6; border-radius: 50%; animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--pink); border-radius: 50%; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
     .hero h1 {
-      font-size: 58px;
-      font-weight: 800;
-      line-height: 1.1;
+      font-family: 'Poppins', sans-serif;
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.12;
       margin-bottom: 20px;
       letter-spacing: -0.02em;
+      color: #0a2e1a;
     }
-    .hero h1 .highlight { color: #00b4a6; }
-    .hero h1 .highlight-pink { color: #e91e8c; }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--bulba-light), var(--bulba-deep));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero h1 .highlight-pink { color: var(--pink); }
     .hero p {
-      font-size: 18px;
-      color: rgba(255,255,255,0.7);
+      font-size: 17px;
+      color: #666;
       line-height: 1.7;
-      margin-bottom: 36px;
+      margin-bottom: 34px;
       max-width: 480px;
     }
     .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
     .btn-primary {
-      background: #e91e8c;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
       color: white;
-      padding: 14px 32px;
-      border-radius: 8px;
+      padding: 14px 30px;
+      border-radius: 10px;
       text-decoration: none;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       transition: all 0.2s;
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      box-shadow: 0 6px 18px rgba(233,30,140,0.3);
     }
-    .btn-primary:hover { background: #c41570; transform: translateY(-1px); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(233,30,140,0.4); }
     .btn-secondary {
-      background: rgba(255,255,255,0.08);
-      color: white;
-      padding: 14px 32px;
-      border-radius: 8px;
+      background: white;
+      color: #0a2e1a;
+      padding: 14px 30px;
+      border-radius: 10px;
       text-decoration: none;
-      font-size: 16px;
-      font-weight: 600;
-      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 15px;
+      font-weight: 700;
+      border: 1.5px solid #e0e0e0;
       transition: all 0.2s;
     }
-    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .btn-secondary:hover { border-color: var(--bulba); color: var(--bulba-deep); }
     .hero-stats {
       display: flex;
       gap: 40px;
-      margin-top: 50px;
-      padding-top: 40px;
-      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 46px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(0,0,0,0.08);
     }
-    .stat-number { font-size: 32px; font-weight: 800; color: #00b4a6; }
-    .stat-label { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+    .stat-number { font-family: 'Poppins', sans-serif; font-size: 28px; font-weight: 800; color: var(--bulba-deep); }
+    .stat-label { font-size: 12.5px; color: #888; margin-top: 2px; }
 
     /* HERO RIGHT */
-    .hero-right {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-    }
+    .hero-right { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
     .mockup-card {
       background: white;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+      box-shadow: 0 30px 70px rgba(10,46,26,0.18);
       width: 100%;
       max-width: 420px;
       color: #1a1a1a;
@@ -169,191 +182,125 @@
     .mockup-hero-img {
       width: 100%;
       height: 200px;
-      background: linear-gradient(135deg, #2d5a3d, #00b4a6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 48px;
+      background:
+        linear-gradient(135deg, rgba(88,179,104,0.55), rgba(31,92,48,0.65)),
+        url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=75');
+      background-size: cover;
+      background-position: center;
     }
-    .mockup-yellow-bar {
-      background: #FFD700;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .mockup-yellow-bar span { font-weight: 800; font-size: 13px; color: #1a1a1a; }
-    .mockup-body { padding: 16px; }
+    .mockup-yellow-bar { background: var(--pink); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .mockup-yellow-bar span { font-weight: 800; font-size: 13px; color: white; }
+    .mockup-body { padding: 18px; }
     .mockup-address { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .mockup-price { color: #e91e8c; font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+    .mockup-price { color: var(--bulba-deep); font-weight: 800; font-size: 16px; margin-bottom: 8px; }
     .mockup-features { display: flex; gap: 12px; font-size: 12px; color: #666; margin-bottom: 12px; }
     .mockup-desc { font-size: 11px; color: #888; line-height: 1.6; }
-    .mockup-footer {
-      background: #f5f5f5;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: #666;
-    }
+    .mockup-footer { background: #f7f9f7; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #666; }
     .auto-badge {
-      position: absolute;
-      top: -15px;
-      right: -15px;
-      background: #e91e8c;
-      color: white;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
+      position: absolute; top: -15px; right: -15px;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark)); color: white;
+      padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 700;
       box-shadow: 0 8px 24px rgba(233,30,140,0.4);
     }
     .floating-badge {
-      position: absolute;
-      bottom: -15px;
-      left: -15px;
-      background: #0a2e1a;
-      border: 1px solid rgba(0,180,166,0.4);
-      color: white;
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      position: absolute; bottom: -15px; left: -15px;
+      background: white; border: 1px solid #e6ede7; color: #0a2e1a;
+      padding: 12px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(10,46,26,0.14);
     }
-    .floating-badge .green { color: #00b4a6; font-weight: 700; }
+    .floating-badge .green { color: var(--bulba-deep); font-weight: 700; }
 
-    /* HOW IT WORKS */
-    .section {
-      padding: 100px 60px;
-      max-width: 1300px;
-      margin: 0 auto;
-    }
+    /* SECTIONS */
+    .section { padding: 90px 56px; max-width: 1300px; margin: 0 auto; }
     .section-label {
-      text-align: center;
-      color: #00b4a6;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
+      text-align: center; color: var(--pink); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px;
     }
     .section-title {
-      text-align: center;
-      font-size: 40px;
-      font-weight: 800;
-      margin-bottom: 14px;
-      letter-spacing: -0.02em;
+      font-family: 'Poppins', sans-serif;
+      text-align: center; font-size: 36px; font-weight: 900; margin-bottom: 14px;
+      letter-spacing: -0.01em; color: #0a2e1a;
     }
-    .section-sub {
-      text-align: center;
-      color: rgba(255,255,255,0.6);
-      font-size: 16px;
-      margin-bottom: 60px;
-      max-width: 500px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 30px;
-    }
-    .step-card {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      padding: 32px;
-      transition: all 0.3s;
-    }
-    .step-card:hover {
-      background: rgba(0,180,166,0.08);
-      border-color: rgba(0,180,166,0.3);
-      transform: translateY(-4px);
-    }
-    .step-number {
-      width: 44px;
-      height: 44px;
-      background: rgba(233,30,140,0.15);
-      border: 1px solid rgba(233,30,140,0.3);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 800;
-      color: #e91e8c;
-      margin-bottom: 20px;
-    }
-    .step-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
-    .step-card p { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.7; }
+    .section-sub { text-align: center; color: #777; font-size: 16px; margin-bottom: 56px; max-width: 500px; margin-left: auto; margin-right: auto; }
 
-    /* FEATURES */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .step-card {
+      background: white; border: 1px solid #e8ede8; border-radius: 14px; padding: 30px;
+      transition: all 0.25s; box-shadow: 0 4px 14px rgba(10,46,26,0.04);
     }
+    .step-card:hover { border-color: var(--bulba); transform: translateY(-4px); box-shadow: 0 14px 34px rgba(10,46,26,0.08); }
+    .step-number {
+      width: 42px; height: 42px; background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 800; color: white; margin-bottom: 18px;
+    }
+    .step-card h3 { font-family: 'Poppins', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 10px; color: #0a2e1a; }
+    .step-card p { font-size: 14px; color: #777; line-height: 1.7; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     .feature-card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      padding: 28px;
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
-      transition: all 0.3s;
+      background: white; border: 1px solid #e8ede8; border-radius: 14px; padding: 26px;
+      display: flex; gap: 16px; align-items: flex-start; transition: all 0.25s;
+      box-shadow: 0 4px 14px rgba(10,46,26,0.04);
     }
-    .feature-card:hover { border-color: rgba(0,180,166,0.3); }
-    .feature-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-    .feature-icon.green { background: rgba(0,180,166,0.15); }
-    .feature-icon.pink { background: rgba(233,30,140,0.15); }
-    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-    .feature-card p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+    .feature-card:hover { border-color: var(--bulba); box-shadow: 0 12px 30px rgba(10,46,26,0.08); }
+    .feature-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .feature-icon.green { background: rgba(143,217,182,0.28); }
+    .feature-icon.pink { background: rgba(233,30,140,0.14); }
+    .feature-card h3 { font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 800; margin-bottom: 6px; color: #0a2e1a; }
+    .feature-card p { font-size: 13px; color: #777; line-height: 1.6; }
 
     /* CTA */
     .cta-section {
-      margin: 0 60px 100px;
-      background: linear-gradient(135deg, #00b4a6, #1a6b4a);
-      border-radius: 20px;
-      padding: 80px 60px;
+      margin: 0 56px 90px;
+      background: linear-gradient(135deg, var(--bulba-light), var(--bulba-deep));
+      border-radius: 22px;
+      padding: 70px 56px;
       text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(31,92,48,0.25);
     }
-    .cta-section h2 { font-size: 40px; font-weight: 800; margin-bottom: 16px; }
-    .cta-section p { font-size: 18px; opacity: 0.85; margin-bottom: 36px; }
+    .cta-section::after{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(circle at 85% 15%, rgba(233,30,140,0.25), transparent 45%);
+      pointer-events:none;
+    }
+    .cta-section h2 { font-family: 'Poppins', sans-serif; font-size: 36px; font-weight: 900; margin-bottom: 14px; color: white; position:relative; }
+    .cta-section p { font-size: 17px; color: rgba(255,255,255,0.88); margin-bottom: 34px; position:relative; }
+    .cta-section .btn-primary { position:relative; background: white; color: var(--pink-dark); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .cta-section .btn-primary:hover { background: #fafafa; }
 
     /* FOOTER */
     footer {
-      border-top: 1px solid rgba(255,255,255,0.1);
-      padding: 30px 60px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      padding: 30px 56px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
-      color: rgba(255,255,255,0.5);
+      color: #999;
+      max-width: 1300px;
+      margin: 0 auto;
     }
     .footer-logo {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      letter-spacing: -0.05em;
-      text-transform: uppercase;
-      font-weight: 900;
-      font-size: 18px;
+      font-family: 'Poppins', sans-serif;
+      display: flex; align-items: center; gap: 0; letter-spacing: -0.02em; font-weight: 800; font-size: 16px;
     }
-    .footer-logo .list { color: rgba(255,255,255,0.5); }
-    .footer-logo .bulb { color: #00b4a6; }
-    .footer-logo .dot { color: #e91e8c; font-size: 22px; }
+    .footer-logo .list { color: #999; }
+    .footer-logo .bulb {
+      background: linear-gradient(135deg, var(--bulba-light), var(--bulba-deep));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .footer-logo .dot { color: var(--pink); }
+
+    @media (max-width: 900px){
+      .hero{ flex-direction: column; padding-top: 130px; }
+      .steps, .features-grid { grid-template-columns: 1fr; }
+      nav{ padding: 14px 24px; }
+      .hero, .section, .cta-section, footer{ padding-left: 24px; padding-right: 24px; }
+    }
   </style>
 </head>
 <body>
@@ -361,171 +308,141 @@
   <!-- NAV -->
   <nav>
     <a href="#" class="logo">
-      <span class="list">LIST</span><span class="bulb">BULB</span><span class="dot">.</span>
+      <span class="list">List</span><span class="bulb">Bulb</span><span class="dot">.</span>
     </a>
     <div class="nav-links">
       <a href="#">How it works</a>
       <a href="#">Features</a>
       <a href="#">Pricing</a>
-      <a href="login.html" class="btn-nav">Log In</a>
+      <a href="login.html" class="btn-nav" id="navCta">Log In</a>
     </div>
   </nav>
 
   <!-- HERO -->
-  <div style="background: linear-gradient(180deg, #0a2e1a 0%, #0d3d24 100%);">
-    <div class="hero">
-      <div class="hero-left">
-        <div class="hero-badge">
-          <div class="dot"></div>
-          Now supporting VaultRE & Reapit
-        </div>
-        <h1>From listing to<br><span class="highlight">brochure</span> —<br>in <span class="highlight-pink">seconds.</span></h1>
-        <p>ListBulb connects to your real estate CRM and instantly generates beautiful, branded property brochures the moment a new listing goes live. No manual work. Ever.</p>
-        <div class="hero-buttons">
-          <a href="login.html" class="btn-primary">Get Started Free →</a>
-          <a href="#how" class="btn-secondary">See How It Works</a>
-        </div>
-        <div class="hero-stats">
-          <div>
-            <div class="stat-number">100%</div>
-            <div class="stat-label">Automated</div>
-          </div>
-          <div>
-            <div class="stat-number">&lt;5s</div>
-            <div class="stat-label">Brochure generation time</div>
-          </div>
-          <div>
-            <div class="stat-number">AU</div>
-            <div class="stat-label">Built for Australian agents</div>
-          </div>
-        </div>
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <div class="dot"></div>
+        Now supporting VaultRE & Reapit
       </div>
-      <div class="hero-right">
-        <div style="position:relative;">
-          <div class="auto-badge">✨ Auto-generated!</div>
-          <div class="mockup-card">
-            <div class="mockup-hero-img">🏠</div>
-            <div class="mockup-yellow-bar">
-              <span>Ray White</span>
-              <span>For Sale</span>
-            </div>
-            <div class="mockup-body">
-              <div class="mockup-address">63 Emerald Drive, Angle Vale SA 5117</div>
-              <div class="mockup-price">$849,000 – $899,000</div>
-              <div class="mockup-features">
-                <span>🛏 4 Beds</span>
-                <span>🛁 2 Baths</span>
-                <span>🚗 4 Cars</span>
-              </div>
-              <div class="mockup-desc">Move in and enjoy the lifestyle on offer at 63 Emerald Drive, Angle Vale. Boasting 4 spacious bedrooms and a light-filled open-plan living area...</div>
-            </div>
-            <div class="mockup-footer">
-              <span>Apec Erijok · 0426 164 114</span>
-              <span style="color:#e91e8c; font-weight:700;">Download PDF</span>
-            </div>
+      <h1>From listing to<br><span class="highlight">Visuals</span> —<br>in <span class="highlight-pink">seconds.</span></h1>
+      <p>ListBulb connects to your real estate CRM to instantly generate your brochures, window cards, Just Listed/Just Sold cards, social media posts, and a lot more — the moment a listing changes status. No manual work. Ever.</p>
+      <div class="hero-buttons">
+        <a href="login.html" class="btn-primary" id="heroCta">Get Started Free →</a>
+        <a href="#how" class="btn-secondary">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-number">100%</div><div class="stat-label">Automated</div></div>
+        <div><div class="stat-number">&lt;5s</div><div class="stat-label">Brochure generation time</div></div>
+        <div><div class="stat-number">AU</div><div class="stat-label">Built for Australian agents</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div style="position:relative;">
+        <div class="auto-badge">✨ Auto-generated!</div>
+        <div class="mockup-card">
+          <div class="mockup-hero-img"></div>
+          <div class="mockup-yellow-bar"><span>ListBulb Realty</span><span>For Sale</span></div>
+          <div class="mockup-body">
+            <div class="mockup-address">142 Harbourview Terrace, Mornington VIC</div>
+            <div class="mockup-price">$1,250,000 – $1,375,000</div>
+            <div class="mockup-features"><span>🛏 4 Beds</span><span>🛁 3 Baths</span><span>🚗 2 Cars</span></div>
+            <div class="mockup-desc">Positioned in one of the area's most sought-after streets, this beautifully presented residence blends modern comfort with timeless design...</div>
           </div>
-          <div class="floating-badge">⚡ <span class="green">New listing detected</span><br>Brochure ready in 3s</div>
+          <div class="mockup-footer"><span>ListBulb Realty · 0400 123 456</span><span style="color:var(--pink); font-weight:700;">Download PDF</span></div>
         </div>
+        <div class="floating-badge">⚡ <span class="green">New listing detected</span><br>Brochure ready in 3s</div>
       </div>
     </div>
   </div>
 
   <!-- HOW IT WORKS -->
-  <div id="how" style="background: #0d3d24;">
-    <div class="section">
-      <div class="section-label">How It Works</div>
-      <h2 class="section-title">Three steps. Zero effort.</h2>
-      <p class="section-sub">ListBulb does the heavy lifting so your agents can focus on selling.</p>
-      <div class="steps">
-        <div class="step-card">
-          <div class="step-number">1</div>
-          <h3>Connect your CRM</h3>
-          <p>Link your VaultRE or Reapit account to ListBulb in under 2 minutes. One connection, works forever.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">2</div>
-          <h3>Design your template</h3>
-          <p>Upload your agency's official brochure template once. ListBulb remembers your colors, fonts, and layout permanently.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">3</div>
-          <h3>List it. Done.</h3>
-          <p>The moment a new listing goes live in your CRM — your branded brochure is automatically generated and ready to download.</p>
-        </div>
+  <div id="how" class="section">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">Three steps. Zero effort.</h2>
+    <p class="section-sub">ListBulb does the heavy lifting so your agents can focus on selling.</p>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h3>Connect your CRM</h3>
+        <p>Link your VaultRE or Reapit account to ListBulb in under 2 minutes. One connection, works forever.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h3>Design your template</h3>
+        <p>Upload your agency's official brochure template once. ListBulb remembers your colors, fonts, and layout permanently.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h3>List it. Done.</h3>
+        <p>The moment a listing goes live, sells, or changes status in your CRM — your branded brochure, window card, Just Listed card, Just Sold card, and social media post are all automatically generated and ready to download.</p>
       </div>
     </div>
   </div>
 
   <!-- FEATURES -->
-  <div style="background: #0a2e1a;">
-    <div class="section">
-      <div class="section-label">Features</div>
-      <h2 class="section-title">Everything your agency needs.</h2>
-      <p class="section-sub">Built specifically for Australian real estate agencies by someone who's lived the job.</p>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon green">⚡</div>
-          <div>
-            <h3>Instant auto-generation</h3>
-            <p>New listing goes live → brochure appears. No clicks, no manual work, no waiting.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon pink">🎨</div>
-          <div>
-            <h3>Your template, forever</h3>
-            <p>Upload your agency's official brochure design once. Every brochure matches your brand perfectly.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon green">🔗</div>
-          <div>
-            <h3>VaultRE & Reapit ready</h3>
-            <p>Direct integration with Australia's leading real estate CRMs. More platforms coming soon.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon pink">📄</div>
-          <div>
-            <h3>Print-ready PDF</h3>
-            <p>Every brochure exports as a high-quality, print-ready PDF — ready to email or print instantly.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon green">👥</div>
-          <div>
-            <h3>Multi-agent support</h3>
-            <p>Your whole team accesses ListBulb simultaneously. No extra charges for additional users.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon pink">🇦🇺</div>
-          <div>
-            <h3>Built for Australia</h3>
-            <p>Designed around Australian real estate workflows, terminology, and agency structures.</p>
-          </div>
-        </div>
+  <div class="section">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything your agency needs.</h2>
+    <p class="section-sub">Built specifically for Australian real estate agencies by someone who's lived the job.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon green">⚡</div>
+        <div><h3>Instant auto-generation</h3><p>New listing goes live → your brochure, window card, Just Listed card, and social post all appear. No clicks, no manual work, no waiting.</p></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon pink">🎨</div>
+        <div><h3>Your templates, forever</h3><p>Upload your agency's official brochure, window card, and social post designs once. Every visual matches your brand perfectly, every time.</p></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green">🔗</div>
+        <div><h3>VaultRE & Reapit ready</h3><p>Direct integration with Australia's leading real estate CRMs. More platforms coming soon.</p></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon pink">📄</div>
+        <div><h3>Print-ready, every format</h3><p>Brochures, window cards, and Just Listed/Just Sold cards all export as high-quality, print-ready PDFs — ready to email or print instantly.</p></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green">👥</div>
+        <div><h3>Multi-agent support</h3><p>Your whole team accesses ListBulb simultaneously. No extra charges for additional users.</p></div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon pink">🇦🇺</div>
+        <div><h3>Built for Australia</h3><p>Designed around Australian real estate workflows, terminology, and agency structures.</p></div>
       </div>
     </div>
   </div>
 
   <!-- CTA -->
-  <div style="background: #0a2e1a;">
-    <div class="cta-section">
-      <h2>Ready to automate your brochures?</h2>
-      <p>Join Australian real estate agencies already saving hours every week with ListBulb.</p>
-      <a href="login.html" class="btn-primary" style="font-size:18px; padding: 16px 40px;">Get Started Free →</a>
-    </div>
+  <div class="cta-section">
+    <h2>Ready to automate your brochures, cards & social posts?</h2>
+    <p>Join Australian real estate agencies already saving hours every week with ListBulb.</p>
+    <a href="login.html" class="btn-primary" id="ctaBottom" style="font-size:17px; padding: 15px 38px;">Get Started Free →</a>
   </div>
 
   <!-- FOOTER -->
   <footer>
-    <div class="footer-logo">
-      <span class="list">LIST</span><span class="bulb">BULB</span><span class="dot">.</span>
-    </div>
+    <div class="footer-logo"><span class="list">List</span><span class="bulb">Bulb</span><span class="dot">.</span></div>
     <div>Built for Australian Real Estate</div>
     <div>© 2026 ListBulb. All rights reserved.</div>
   </footer>
 
+<script>
+const SUPABASE_URL='https://gpucbiwbxofllzexbtyy.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWNiaXdieG9mbGx6ZXhidHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3MzQyNjEsImV4cCI6MjEwMTMxMDI2MX0.DAW3PdZmOwtyLO_xi-EOVdx-qm_caK1Zkeb66AVsxp0';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+(async()=>{
+  const{data:{session}}=await sb.auth.getSession();
+  if(session){
+    ['navCta','heroCta','ctaBottom'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el)return;
+      el.href='dashboard.html';
+      el.textContent='Go to Dashboard →';
+    });
+  }
+})();
+</script>
 </body>
 </html>

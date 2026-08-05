@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ListBulb — Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root{
+      --bulba-light:#8FD9B6; --bulba:#5FAE82; --bulba-dark:#3D7F5C; --bulba-deep:#1F5C30;
+      --pink-soft:#F4A6C6; --pink:#e91e8c; --pink-dark:#c41570;
+    }
     body { font-family: 'Inter', sans-serif; background: #f4f6f4; color: #1a1a1a; }
 
     /* TOP NAV */
@@ -15,23 +20,26 @@
       align-items: center; justify-content: space-between;
       height: 60px; position: fixed; width: 100%; top: 0; z-index: 100;
     }
-    .logo { text-decoration: none; font-weight: 900; font-size: 22px; letter-spacing: -0.05em; display: flex; }
+    .logo { font-family:'Poppins',sans-serif; text-decoration: none; font-weight: 800; font-size: 22px; letter-spacing: -0.02em; display: flex; }
     .logo .list { color: white; }
-    .logo .bulb { color: #00b4a6; }
+    .logo .bulb {
+      background: linear-gradient(135deg, var(--bulba-light), var(--bulba-deep));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
     .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-links a {
       color: rgba(255,255,255,0.65); text-decoration: none; font-size: 13px;
       font-weight: 500; padding: 8px 14px; border-radius: 6px; transition: all 0.2s;
     }
     .nav-links a:hover { color: white; background: rgba(255,255,255,0.08); }
-    .nav-links a.active { color: white; background: rgba(0,180,166,0.2); }
+    .nav-links a.active { color: white; background: rgba(95,174,130,0.25); }
     .nav-right { display: flex; align-items: center; gap: 14px; }
     .agency-badge {
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
       color: white; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
     }
-    .crm-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #00b4a6; font-weight: 600; }
-    .crm-dot { width: 7px; height: 7px; background: #00b4a6; border-radius: 50%; animation: pulse 2s infinite; }
+    .crm-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--bulba-light); font-weight: 600; }
+    .crm-dot { width: 7px; height: 7px; background: var(--bulba-light); border-radius: 50%; animation: pulse 2s infinite; }
     @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
     .btn-logout {
       background: transparent; border: 1px solid rgba(255,255,255,0.2);
@@ -39,7 +47,7 @@
       font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif;
       transition: all 0.2s; text-decoration: none;
     }
-    .btn-logout:hover { border-color: #e91e8c; color: #e91e8c; }
+    .btn-logout:hover { border-color: var(--pink); color: var(--pink); }
 
     /* MAIN */
     .main { margin-top: 60px; padding: 36px 40px; }
@@ -52,12 +60,13 @@
     .welcome-bar h1 { font-size: 24px; font-weight: 800; color: #0a2e1a; margin-bottom: 4px; }
     .welcome-bar p { font-size: 14px; color: #888; }
     .btn-new-order {
-      background: #e91e8c; color: white; border: none; padding: 12px 22px;
+      background: linear-gradient(135deg,var(--pink),var(--pink-dark)); color: white; border: none; padding: 12px 22px;
       border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;
       font-family: 'Inter', sans-serif; transition: all 0.2s; text-decoration: none;
       display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(233,30,140,0.3);
     }
-    .btn-new-order:hover { background: #c41570; transform: translateY(-1px); }
+    .btn-new-order:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(233,30,140,0.4); }
 
     /* STATS */
     .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
@@ -65,8 +74,8 @@
     .stat-label { font-size: 12px; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
     .stat-value { font-size: 32px; font-weight: 800; color: #0a2e1a; margin-bottom: 4px; }
     .stat-sub { font-size: 12px; color: #aaa; }
-    .stat-value.green { color: #00b4a6; }
-    .stat-value.pink { color: #e91e8c; }
+    .stat-value.green { color: var(--bulba-deep); }
+    .stat-value.pink { color: var(--pink); }
 
     /* QUICK ACTIONS */
     .quick-actions { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 28px; }
@@ -75,7 +84,7 @@
       padding: 20px; text-align: center; text-decoration: none; color: #1a1a1a;
       transition: all 0.2s; cursor: pointer;
     }
-    .quick-card:hover { border-color: #00b4a6; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .quick-card:hover { border-color: var(--bulba); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
     .quick-icon { font-size: 28px; margin-bottom: 8px; }
     .quick-title { font-size: 13px; font-weight: 700; color: #0a2e1a; margin-bottom: 4px; }
     .quick-sub { font-size: 11px; color: #888; }
@@ -83,7 +92,7 @@
     /* SECTION HEADER */
     .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .section-header h2 { font-size: 17px; font-weight: 700; color: #0a2e1a; }
-    .section-header a { font-size: 13px; color: #00b4a6; text-decoration: none; font-weight: 600; }
+    .section-header a { font-size: 13px; color: var(--bulba-deep); text-decoration: none; font-weight: 600; }
 
     /* LISTING CARDS */
     .listings-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-bottom: 36px; }
@@ -93,17 +102,17 @@
     }
     .listing-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
     .listing-img {
-      height: 140px; background: linear-gradient(135deg, #2d5a3d, #00b4a6);
+      height: 140px; background: linear-gradient(135deg, var(--bulba-deep), var(--bulba));
       display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative;
     }
     .listing-status {
-      position: absolute; top: 10px; left: 10px; background: #e91e8c;
+      position: absolute; top: 10px; left: 10px; background: var(--pink);
       color: white; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
     }
-    .listing-status.ready { background: #00b4a6; }
+    .listing-status.ready { background: var(--bulba); }
     .listing-body { padding: 16px; }
     .listing-address { font-weight: 700; font-size: 14px; color: #0a2e1a; margin-bottom: 4px; }
-    .listing-price { color: #e91e8c; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+    .listing-price { color: var(--pink); font-weight: 700; font-size: 15px; margin-bottom: 8px; }
     .listing-features { display: flex; gap: 12px; font-size: 12px; color: #888; margin-bottom: 14px; }
     .listing-footer { display: flex; gap: 8px; }
     .btn-view {
@@ -118,7 +127,7 @@
       border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
       font-family: 'Inter', sans-serif; transition: all 0.2s; text-decoration: none; text-align: center;
     }
-    .btn-download:hover { background: #e91e8c; }
+    .btn-download:hover { background: var(--pink); }
   </style>
 </head>
 <body>
@@ -137,7 +146,7 @@
     <div class="nav-right">
       <div class="crm-status"><div class="crm-dot"></div> VaultRE Connected</div>
       <div class="agency-badge">Ray White Barossa Valley</div>
-      <a href="index.html" class="btn-logout">Log out</a>
+      <a href="#" class="btn-logout" onclick="logoutUser();return false;">Log out</a>
     </div>
   </nav>
 
@@ -146,7 +155,7 @@
     <!-- WELCOME -->
     <div class="welcome-bar">
       <div>
-        <h1>Good morning, Jacinto 👋</h1>
+        <h1 id="welcomeHeading">Good morning 👋</h1>
         <p>Here are your active listings — brochures are auto-generated and ready to download.</p>
       </div>
       <a href="order.html" class="btn-new-order">+ New Print Order</a>
@@ -224,7 +233,7 @@
       </div>
 
       <div class="listing-card">
-        <div class="listing-img" style="background:linear-gradient(135deg,#3d4a2d,#6b8a4a);">🏡<div class="listing-status ready">✓ Brochure Ready</div></div>
+        <div class="listing-img" style="background:linear-gradient(135deg,var(--bulba-deep),var(--bulba-light));">🏡<div class="listing-status ready">✓ Brochure Ready</div></div>
         <div class="listing-body">
           <div class="listing-address">14 Rosewood Court, Gawler SA 5118</div>
           <div class="listing-price">$620,000 – $660,000</div>
@@ -237,7 +246,7 @@
       </div>
 
       <div class="listing-card">
-        <div class="listing-img" style="background:linear-gradient(135deg,#2d3d5a,#4a6b8a);">🏘<div class="listing-status">⏳ Generating...</div></div>
+        <div class="listing-img" style="background:linear-gradient(135deg,var(--pink-dark),var(--pink-soft));">🏘<div class="listing-status">⏳ Generating...</div></div>
         <div class="listing-body">
           <div class="listing-address">7 Barossa Valley Way, Nuriootpa SA 5355</div>
           <div class="listing-price">$740,000</div>
@@ -252,5 +261,28 @@
     </div>
   </div>
 
+<script>
+const SUPABASE_URL='https://gpucbiwbxofllzexbtyy.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWNiaXdieG9mbGx6ZXhidHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3MzQyNjEsImV4cCI6MjEwMTMxMDI2MX0.DAW3PdZmOwtyLO_xi-EOVdx-qm_caK1Zkeb66AVsxp0';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+async function logoutUser(){
+  if(!confirm('Log out?'))return;
+  await sb.auth.signOut();
+  window.location.href='login.html';
+}
+
+(async()=>{
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){
+    window.location.href='login.html';
+    return;
+  }
+  const email=session.user.email||'';
+  const name=email.split('@')[0];
+  const heading=document.getElementById('welcomeHeading');
+  if(heading&&name)heading.textContent='Good morning, '+name+' 👋';
+})();
+</script>
 </body>
 </html>

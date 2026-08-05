@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ListBulb — Settings</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
+    :root{
+      --bulba-light:#8FD9B6; --bulba:#5FAE82; --bulba-dark:#3D7F5C; --bulba-deep:#1F5C30;
+      --pink-soft:#F4A6C6; --pink:#e91e8c; --pink-dark:#c41570;
+    }
     body { font-family:'Inter',sans-serif; background:#f4f6f4; color:#1a1a1a; }
 
     /* TOP NAV */
@@ -15,21 +20,25 @@
       display:flex; align-items:center; justify-content:space-between;
       position:fixed; width:100%; top:0; z-index:100;
     }
-    .logo { text-decoration:none; font-weight:900; font-size:22px; letter-spacing:-0.05em; display:flex; }
+    .logo { font-family:'Poppins',sans-serif; text-decoration:none; font-weight:800; font-size:22px; letter-spacing:-0.02em; display:flex; }
     .logo .list { color:white; }
-    .logo .bulb { color:#00b4a6; }
+    .logo .bulb {
+      background:linear-gradient(135deg,var(--bulba-light),var(--bulba-deep));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
     .nav-links { display:flex; align-items:center; gap:6px; }
     .nav-links a {
       color:rgba(255,255,255,0.65); text-decoration:none; font-size:13px;
       font-weight:500; padding:8px 14px; border-radius:6px; transition:all 0.2s;
     }
     .nav-links a:hover { color:white; background:rgba(255,255,255,0.08); }
-    .nav-links a.active { color:white; background:rgba(0,180,166,0.2); }
+    .nav-links a.active { color:white; background:rgba(95,174,130,0.25); }
     .btn-logout {
       background:transparent; border:1px solid rgba(255,255,255,0.2);
       color:rgba(255,255,255,0.7); padding:7px 14px; border-radius:6px;
-      font-size:12px; cursor:pointer; font-family:'Inter',sans-serif;
+      font-size:12px; cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s;
     }
+    .btn-logout:hover { border-color:var(--pink); color:var(--pink); }
 
     /* LAYOUT */
     .page { display:grid; grid-template-columns:240px 1fr; min-height:100vh; margin-top:60px; }
@@ -51,15 +60,15 @@
     }
     .sidebar-item:hover { background:#f4f6f4; color:#0a2e1a; }
     .sidebar-item.active {
-      background:rgba(0,180,166,0.08); color:#0a2e1a; font-weight:700;
-      border-left-color:#00b4a6;
+      background:rgba(95,174,130,0.1); color:#0a2e1a; font-weight:700;
+      border-left-color:var(--bulba);
     }
     .sidebar-icon { font-size:16px; }
 
     /* MAIN CONTENT */
     .content { padding:36px 40px; max-width:800px; }
     .content-header { margin-bottom:28px; }
-    .content-header h1 { font-size:24px; font-weight:800; color:#0a2e1a; margin-bottom:4px; }
+    .content-header h1 { font-family:'Poppins',sans-serif; font-size:24px; font-weight:800; color:#0a2e1a; margin-bottom:4px; }
     .content-header p { font-size:13px; color:#888; }
 
     /* CARDS */
@@ -71,7 +80,7 @@
       display:flex; justify-content:space-between; align-items:center;
       margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #f0f0f0;
     }
-    .card-title { font-size:16px; font-weight:800; color:#0a2e1a; }
+    .card-title { font-family:'Poppins',sans-serif; font-size:16px; font-weight:800; color:#0a2e1a; }
     .card-sub { font-size:12px; color:#888; margin-top:3px; }
 
     /* FORM */
@@ -84,7 +93,7 @@
       padding:10px 12px; font-size:13px; font-family:'Inter',sans-serif;
       color:#1a1a1a; background:#fafafa; outline:none; transition:all 0.2s;
     }
-    .form-input:focus, .form-select:focus { border-color:#00b4a6; background:white; }
+    .form-input:focus, .form-select:focus { border-color:var(--bulba); background:white; box-shadow:0 0 0 3px rgba(95,174,130,0.12); }
     .form-select { cursor:pointer; }
 
     /* BUTTONS */
@@ -93,13 +102,13 @@
       border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;
       font-family:'Inter',sans-serif; transition:all 0.2s;
     }
-    .btn-primary:hover { background:#e91e8c; }
+    .btn-primary:hover { background:var(--pink); }
     .btn-secondary {
       background:white; color:#555; border:1.5px solid #e0e0e0; padding:10px 20px;
       border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;
       font-family:'Inter',sans-serif; transition:all 0.2s;
     }
-    .btn-secondary:hover { border-color:#00b4a6; color:#00b4a6; }
+    .btn-secondary:hover { border-color:var(--bulba); color:var(--bulba-deep); }
     .btn-danger {
       background:white; color:#e53935; border:1.5px solid #e53935; padding:10px 20px;
       border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;
@@ -114,7 +123,7 @@
       border:2px solid #e8ede8; border-radius:10px; padding:20px;
       transition:all 0.2s; position:relative;
     }
-    .crm-card.connected { border-color:#00b4a6; background:rgba(0,180,166,0.04); }
+    .crm-card.connected { border-color:var(--bulba); background:rgba(95,174,130,0.05); }
     .crm-card.disconnected { border-color:#e8ede8; }
     .crm-logo { font-size:28px; margin-bottom:10px; }
     .crm-name { font-size:15px; font-weight:700; color:#0a2e1a; margin-bottom:4px; }
@@ -124,10 +133,10 @@
       font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px;
       margin-bottom:12px;
     }
-    .crm-status.connected { background:rgba(0,180,166,0.12); color:#00b4a6; }
+    .crm-status.connected { background:rgba(95,174,130,0.16); color:var(--bulba-deep); }
     .crm-status.disconnected { background:#f5f5f5; color:#aaa; }
     .status-dot { width:6px; height:6px; border-radius:50%; }
-    .status-dot.on { background:#00b4a6; animation:pulse 2s infinite; }
+    .status-dot.on { background:var(--bulba); animation:pulse 2s infinite; }
     .status-dot.off { background:#ccc; }
     @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
     .btn-connect-crm {
@@ -135,7 +144,7 @@
       cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s; border:none;
     }
     .btn-connect-crm.connect { background:#0a2e1a; color:white; }
-    .btn-connect-crm.connect:hover { background:#e91e8c; }
+    .btn-connect-crm.connect:hover { background:var(--pink); }
     .btn-connect-crm.disconnect { background:white; color:#e53935; border:1.5px solid #e53935; }
     .btn-connect-crm.disconnect:hover { background:#e53935; color:white; }
     .crm-api-form { display:none; margin-top:14px; }
@@ -145,9 +154,9 @@
       padding:9px 11px; font-size:12px; font-family:'Inter',sans-serif;
       color:#1a1a1a; background:#fafafa; outline:none; margin-bottom:8px;
     }
-    .api-input:focus { border-color:#00b4a6; }
+    .api-input:focus { border-color:var(--bulba); }
     .btn-save-api {
-      width:100%; background:#00b4a6; color:white; border:none; padding:9px;
+      width:100%; background:var(--bulba-deep); color:white; border:none; padding:9px;
       border-radius:7px; font-size:12px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif;
     }
 
@@ -157,7 +166,7 @@
       border:2px solid #e8ede8; border-radius:10px; padding:18px;
       display:flex; align-items:center; justify-content:space-between; transition:all 0.2s;
     }
-    .social-card.connected { border-color:#00b4a6; }
+    .social-card.connected { border-color:var(--bulba); }
     .social-left { display:flex; align-items:center; gap:12px; }
     .social-icon { font-size:24px; }
     .social-name { font-size:14px; font-weight:700; color:#0a2e1a; }
@@ -167,7 +176,7 @@
       cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s; border:none;
     }
     .btn-social.connect { background:#0a2e1a; color:white; }
-    .btn-social.connect:hover { background:#e91e8c; }
+    .btn-social.connect:hover { background:var(--pink); }
     .btn-social.disconnect { background:white; color:#e53935; border:1.5px solid #e53935; }
 
     /* TEAM */
@@ -178,7 +187,7 @@
     }
     .team-left { display:flex; align-items:center; gap:12px; }
     .team-avatar {
-      width:40px; height:40px; border-radius:50%; background:#e8f5ee;
+      width:40px; height:40px; border-radius:50%; background:var(--bulba-light);
       display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
     }
     .team-name { font-size:14px; font-weight:700; color:#0a2e1a; }
@@ -186,8 +195,8 @@
     .team-role {
       font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px;
     }
-    .team-role.admin { background:rgba(233,30,140,0.1); color:#e91e8c; }
-    .team-role.agent { background:rgba(0,180,166,0.1); color:#00b4a6; }
+    .team-role.admin { background:rgba(233,30,140,0.1); color:var(--pink); }
+    .team-role.agent { background:rgba(95,174,130,0.14); color:var(--bulba-deep); }
     .add-member-form {
       border:2px dashed #d0ddd0; border-radius:10px; padding:20px;
       display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end;
@@ -195,23 +204,23 @@
 
     /* BILLING */
     .plan-card {
-      border:2px solid #00b4a6; border-radius:12px; padding:24px;
-      background:rgba(0,180,166,0.04); margin-bottom:16px;
+      border:2px solid var(--bulba); border-radius:12px; padding:24px;
+      background:rgba(95,174,130,0.06); margin-bottom:16px;
       display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
     }
-    .plan-name { font-size:18px; font-weight:800; color:#0a2e1a; margin-bottom:4px; }
-    .plan-price { font-size:28px; font-weight:900; color:#00b4a6; }
-    .plan-price span { font-size:14px; font-weight:400; color:#888; }
+    .plan-name { font-family:'Poppins',sans-serif; font-size:18px; font-weight:800; color:#0a2e1a; margin-bottom:4px; }
+    .plan-price { font-family:'Poppins',sans-serif; font-size:28px; font-weight:900; color:var(--bulba-deep); }
+    .plan-price span { font-size:14px; font-weight:400; color:#888; font-family:'Inter',sans-serif; }
     .plan-features { margin-top:14px; }
     .plan-feature {
       display:flex; align-items:center; gap:8px; font-size:13px; color:#444;
-      padding:5px 0; border-bottom:1px solid rgba(0,180,166,0.1);
+      padding:5px 0; border-bottom:1px solid rgba(95,174,130,0.14);
     }
-    .plan-feature::before { content:"✓"; color:#00b4a6; font-weight:700; }
+    .plan-feature::before { content:"✓"; color:var(--bulba-deep); font-weight:700; }
     .usage-bar-wrap { margin-top:16px; }
     .usage-label { display:flex; justify-content:space-between; font-size:12px; color:#888; margin-bottom:6px; }
     .usage-bar { height:8px; background:#e0e0e0; border-radius:4px; overflow:hidden; }
-    .usage-fill { height:100%; background:linear-gradient(90deg, #00b4a6, #e91e8c); border-radius:4px; }
+    .usage-fill { height:100%; background:linear-gradient(90deg, var(--bulba-light), var(--pink)); border-radius:4px; }
 
     /* TOGGLE */
     .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #f0f0f0; }
@@ -222,7 +231,7 @@
       width:42px; height:24px; background:#e0e0e0; border-radius:12px;
       position:relative; cursor:pointer; transition:background 0.2s; flex-shrink:0; margin-left:16px;
     }
-    .toggle.on { background:#00b4a6; }
+    .toggle.on { background:var(--bulba); }
     .toggle::after {
       content:""; position:absolute; width:20px; height:20px;
       background:white; border-radius:50%; top:2px; left:2px;
@@ -248,7 +257,7 @@
       <a href="social.html">📱 Social</a>
       <a href="settings.html" class="active">⚙️ Settings</a>
     </div>
-    <button class="btn-logout">Log out</button>
+    <button class="btn-logout" onclick="logoutUser()">Log out</button>
   </nav>
 
   <div class="page">
@@ -739,7 +748,7 @@
             </div>
           </div>
           <div class="btn-row">
-            <button class="btn-primary" onclick="saved(this)">Update Password</button>
+            <button class="btn-primary" onclick="changePassword()">Update Password</button>
           </div>
         </div>
         <div class="card">
@@ -778,7 +787,7 @@
           <div class="card-header">
             <div class="card-title">Agency Logo</div>
           </div>
-          <div style="border:2px dashed #d0ddd0;border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#00b4a6'" onmouseout="this.style.borderColor='#d0ddd0'">
+          <div style="border:2px dashed #d0ddd0;border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='#5FAE82'" onmouseout="this.style.borderColor='#d0ddd0'">
             <div style="font-size:40px;margin-bottom:12px;">🖼️</div>
             <div style="font-size:14px;font-weight:600;color:#0a2e1a;margin-bottom:6px;">Drop your logo here</div>
             <div style="font-size:12px;color:#888;">PNG, SVG or JPG · Recommended 400×200px · Max 5MB</div>
@@ -793,15 +802,15 @@
             <div class="form-group">
               <label class="form-label">Primary Color</label>
               <div style="display:flex;align-items:center;gap:10px;">
-                <input type="color" value="#FFD700" style="width:48px;height:40px;border:none;cursor:pointer;border-radius:6px;background:none;">
-                <input class="form-input" value="#FFD700" style="flex:1;">
+                <input type="color" value="#e91e8c" style="width:48px;height:40px;border:none;cursor:pointer;border-radius:6px;background:none;">
+                <input class="form-input" value="#e91e8c" style="flex:1;">
               </div>
             </div>
             <div class="form-group">
               <label class="form-label">Secondary Color</label>
               <div style="display:flex;align-items:center;gap:10px;">
-                <input type="color" value="#1a1a1a" style="width:48px;height:40px;border:none;cursor:pointer;border-radius:6px;background:none;">
-                <input class="form-input" value="#1a1a1a" style="flex:1;">
+                <input type="color" value="#1F5C30" style="width:48px;height:40px;border:none;cursor:pointer;border-radius:6px;background:none;">
+                <input class="form-input" value="#1F5C30" style="flex:1;">
               </div>
             </div>
           </div>
@@ -862,6 +871,23 @@
   </div>
 
   <script>
+    const SUPABASE_URL='https://gpucbiwbxofllzexbtyy.supabase.co';
+    const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWNiaXdieG9mbGx6ZXhidHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3MzQyNjEsImV4cCI6MjEwMTMxMDI2MX0.DAW3PdZmOwtyLO_xi-EOVdx-qm_caK1Zkeb66AVsxp0';
+    const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+    async function logoutUser(){
+      if(!confirm('Log out?'))return;
+      await sb.auth.signOut();
+      window.location.href='login.html';
+    }
+
+    (async()=>{
+      const{data:{session}}=await sb.auth.getSession();
+      if(!session){
+        window.location.href='login.html';
+      }
+    })();
+
     function showSection(id) {
       document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
@@ -903,10 +929,22 @@
       alert('✅ ' + account + ' connected successfully!');
     }
 
+    async function changePassword(){
+      const inputs=document.querySelectorAll('#section-security .form-input[type="password"]');
+      const newPw=inputs[1]?.value;
+      const confirmPw=inputs[2]?.value;
+      if(!newPw||newPw.length<6){alert('New password must be at least 6 characters.');return;}
+      if(newPw!==confirmPw){alert('New password and confirmation do not match.');return;}
+      const{error}=await sb.auth.updateUser({password:newPw});
+      if(error){alert('Could not update password: '+error.message);return;}
+      alert('✅ Password updated successfully!');
+      inputs.forEach(i=>i.value='');
+    }
+
     function saved(btn) {
       const orig = btn.textContent;
       btn.textContent = '✅ Saved!';
-      btn.style.background = '#00b4a6';
+      btn.style.background = '#5FAE82';
       setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 2000);
     }
   </script>

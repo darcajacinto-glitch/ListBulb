@@ -4,26 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ListBulb — Social Media Generator</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Playfair+Display:wght@400;700;900&family=Poppins:wght@400;600;700;800&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Playfair+Display:wght@400;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
+    :root{
+      --bulba-light:#8FD9B6; --bulba:#5FAE82; --bulba-dark:#3D7F5C; --bulba-deep:#1F5C30;
+      --pink-soft:#F4A6C6; --pink:#e91e8c; --pink-dark:#c41570;
+    }
     body { font-family:'Inter',sans-serif; background:#0a2e1a; color:white; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
 
     .topbar {
       height:56px; background:#0d0d1a; border-bottom:1px solid rgba(255,255,255,0.08);
       display:flex; align-items:center; justify-content:space-between; padding:0 16px; flex-shrink:0;
     }
-    .logo { text-decoration:none; font-weight:900; font-size:20px; letter-spacing:-0.05em; display:flex; }
+    .logo { font-family:'Poppins',sans-serif; text-decoration:none; font-weight:800; font-size:19px; letter-spacing:-0.02em; display:flex; }
     .logo .list { color:white; }
-    .logo .bulb { color:#00b4a6; }
+    .logo .bulb {
+      background:linear-gradient(135deg,var(--bulba-light),var(--bulba-deep));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
     .format-tabs { display:flex; gap:6px; overflow-x:auto; }
     .fmt-tab {
       display:flex; flex-direction:column; align-items:center; gap:2px;
       background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
       border-radius:8px; padding:6px 12px; cursor:pointer; transition:all 0.2s; min-width:80px;
     }
-    .fmt-tab:hover { background:rgba(0,180,166,0.15); border-color:#00b4a6; }
-    .fmt-tab.active { background:rgba(0,180,166,0.2); border-color:#00b4a6; }
+    .fmt-tab:hover { background:rgba(95,174,130,0.18); border-color:var(--bulba); }
+    .fmt-tab.active { background:rgba(95,174,130,0.24); border-color:var(--bulba); }
     .fmt-icon { font-size:14px; }
     .fmt-label { font-size:10px; font-weight:600; color:rgba(255,255,255,0.7); }
     .fmt-size { font-size:9px; color:rgba(255,255,255,0.4); }
@@ -34,24 +42,30 @@
       cursor:pointer; transition:all 0.2s; border:none; font-family:'Inter',sans-serif;
       color:rgba(255,255,255,0.6); background:transparent;
     }
-    .mode-btn.active { background:#00b4a6; color:white; }
+    .mode-btn.active { background:var(--bulba); color:white; }
     .btn-generate {
-      background:#e91e8c; color:white; border:none; padding:8px 16px;
+      background:linear-gradient(135deg,var(--pink),var(--pink-dark)); color:white; border:none; padding:8px 16px;
       border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;
       font-family:'Inter',sans-serif; transition:all 0.2s; display:flex; align-items:center; gap:6px;
     }
-    .btn-generate:hover { background:#c41570; }
+    .btn-generate:hover { filter:brightness(1.08); }
     .btn-download-social {
       background:rgba(255,255,255,0.1); color:white; border:1px solid rgba(255,255,255,0.2);
       padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600;
       cursor:pointer; font-family:'Inter',sans-serif;
     }
     .btn-post {
-      background:#0a2e1a; color:#00b4a6; border:1px solid #00b4a6;
+      background:#0a2e1a; color:var(--bulba-light); border:1px solid var(--bulba);
       padding:8px 16px; border-radius:8px; font-size:13px; font-weight:700;
       cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s;
     }
-    .btn-post:hover { background:#00b4a6; color:white; }
+    .btn-post:hover { background:var(--bulba); color:white; }
+    .btn-logout-social {
+      background:transparent; border:1px solid rgba(255,255,255,0.2);
+      color:rgba(255,255,255,0.7); padding:8px 14px; border-radius:8px;
+      font-size:12px; cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.2s;
+    }
+    .btn-logout-social:hover { border-color:var(--pink); color:var(--pink); }
     .main { display:flex; flex:1; overflow:hidden; }
     .left-panel {
       width:280px; background:#13131f; border-right:1px solid rgba(255,255,255,0.08);
@@ -65,7 +79,7 @@
       border-radius:6px; padding:8px 10px; font-size:13px; color:white;
       font-family:'Inter',sans-serif; outline:none; margin-bottom:10px;
     }
-    .prop-input:focus { border-color:#00b4a6; }
+    .prop-input:focus { border-color:var(--bulba); }
     .prop-select {
       width:100%; background:#1e1e2e; border:1px solid rgba(255,255,255,0.1);
       border-radius:6px; padding:8px 10px; font-size:12px; color:white;
@@ -77,22 +91,22 @@
       border-radius:6px; padding:8px 6px; font-size:12px; color:white;
       font-family:'Inter',sans-serif; outline:none; text-align:center; width:100%;
     }
-    .prop-mini:focus { border-color:#00b4a6; }
+    .prop-mini:focus { border-color:var(--bulba); }
     .photo-upload {
       border:2px dashed rgba(255,255,255,0.15); border-radius:8px; padding:16px;
       text-align:center; cursor:pointer; transition:all 0.2s; margin-bottom:10px;
     }
-    .photo-upload:hover { border-color:#00b4a6; background:rgba(0,180,166,0.05); }
+    .photo-upload:hover { border-color:var(--bulba); background:rgba(95,174,130,0.06); }
     .photo-upload-icon { font-size:24px; margin-bottom:6px; }
     .photo-upload p { font-size:11px; color:rgba(255,255,255,0.5); }
-    .photo-upload strong { color:#00b4a6; font-size:11px; }
+    .photo-upload strong { color:var(--bulba-light); font-size:11px; }
     .photo-thumbs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
     .photo-thumb {
       aspect-ratio:1; border-radius:6px; overflow:hidden; position:relative;
       border:1px solid rgba(255,255,255,0.1); cursor:pointer;
     }
     .photo-thumb img { width:100%; height:100%; object-fit:cover; }
-    .photo-thumb.active { border-color:#e91e8c; border-width:2px; }
+    .photo-thumb.active { border-color:var(--pink); border-width:2px; }
     .photo-thumb .thumb-del {
       position:absolute; top:2px; right:2px; background:rgba(0,0,0,0.6);
       color:white; border:none; border-radius:50%; width:18px; height:18px;
@@ -111,21 +125,21 @@
       border-radius:6px; padding:8px 10px; font-size:12px; color:white;
       font-family:'Inter',sans-serif; outline:none; resize:vertical; min-height:80px;
     }
-    .caption-box:focus { border-color:#00b4a6; }
+    .caption-box:focus { border-color:var(--bulba); }
     .hashtag-row { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
     .hashtag {
-      background:rgba(0,180,166,0.15); border:1px solid rgba(0,180,166,0.3);
-      color:#00b4a6; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600;
+      background:rgba(95,174,130,0.16); border:1px solid rgba(95,174,130,0.35);
+      color:var(--bulba-light); padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600;
       cursor:pointer; transition:all 0.15s;
     }
-    .hashtag:hover { background:rgba(0,180,166,0.3); }
+    .hashtag:hover { background:rgba(95,174,130,0.32); }
     .template-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .tmpl-card {
       border:2px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden;
       cursor:pointer; transition:all 0.2s; aspect-ratio:1; position:relative;
     }
-    .tmpl-card:hover { border-color:#00b4a6; transform:scale(1.02); }
-    .tmpl-card.active { border-color:#e91e8c; }
+    .tmpl-card:hover { border-color:var(--bulba); transform:scale(1.02); }
+    .tmpl-card.active { border-color:var(--pink); }
     .tmpl-preview-mini { width:100%; height:100%; display:flex; flex-direction:column; }
     .tmpl-label { position:absolute; bottom:4px; left:0; right:0; text-align:center; font-size:9px; font-weight:700; color:white; text-shadow:0 1px 3px rgba(0,0,0,0.8); }
     .canvas-area {
@@ -169,14 +183,14 @@
     .history-thumb { width:40px; height:40px; border-radius:5px; overflow:hidden; flex-shrink:0; }
     .history-thumb-placeholder { width:100%; height:100%; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; font-size:16px; }
     .history-info { flex:1; }
-    .history-platform { font-size:10px; font-weight:700; color:#00b4a6; }
+    .history-platform { font-size:10px; font-weight:700; color:var(--bulba-light); }
     .history-addr { font-size:11px; color:rgba(255,255,255,0.7); margin-top:1px; }
     .history-time { font-size:10px; color:rgba(255,255,255,0.3); margin-top:2px; }
     .post-status {
       font-size:9px; font-weight:700; padding:2px 6px; border-radius:10px; margin-top:3px; display:inline-block;
     }
-    .post-status.ready { background:rgba(0,180,166,0.2); color:#00b4a6; }
-    .post-status.posted { background:rgba(233,30,140,0.2); color:#e91e8c; }
+    .post-status.ready { background:rgba(95,174,130,0.22); color:var(--bulba-light); }
+    .post-status.posted { background:rgba(233,30,140,0.2); color:var(--pink); }
     .sc-bg { position:absolute; inset:0; }
     .sc-overlay { position:absolute; inset:0; }
     .sc-content { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:5%; }
@@ -231,6 +245,7 @@
     <button class="btn-generate" onclick="generatePost()">⚡ Generate</button>
     <button class="btn-download-social" onclick="downloadPost()">⬇️ Download</button>
     <button class="btn-post" onclick="postNow()">🚀 Post Now</button>
+    <button class="btn-logout-social" onclick="logoutUser()">Log out</button>
   </div>
 </div>
 
@@ -285,7 +300,7 @@
         <div>
           <label class="prop-label">Primary</label>
           <div class="color-pick">
-            <input type="color" id="colorPrimary" value="#FFD700" oninput="renderCanvas()">
+            <input type="color" id="colorPrimary" value="#e91e8c" oninput="renderCanvas()">
             <span>Primary</span>
           </div>
         </div>
@@ -318,10 +333,10 @@
       <div class="panel-title">Template Style</div>
       <div class="template-grid">
         <div class="tmpl-card active" onclick="setTemplate(this,'classic')">
-          <div class="tmpl-preview-mini" style="background:linear-gradient(135deg,#2d5a3d,#00b4a6);">
+          <div class="tmpl-preview-mini" style="background:linear-gradient(135deg,var(--bulba-deep),var(--bulba-light));">
             <div style="flex:1;"></div>
             <div style="background:rgba(0,0,0,0.5);padding:8px;">
-              <div style="background:#FFD700;height:4px;width:60%;border-radius:2px;margin-bottom:4px;"></div>
+              <div style="background:#e91e8c;height:4px;width:60%;border-radius:2px;margin-bottom:4px;"></div>
               <div style="background:rgba(255,255,255,0.8);height:3px;width:80%;border-radius:2px;"></div>
             </div>
           </div>
@@ -419,11 +434,11 @@ Entertain, Enjoy and Make It Your Own!
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
           <span>📸 Instagram</span>
-          <span style="color:#00b4a6;font-weight:700;font-size:10px;">● Connected</span>
+          <span style="color:var(--bulba-light);font-weight:700;font-size:10px;">● Connected</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
           <span>👍 Facebook</span>
-          <span style="color:#00b4a6;font-weight:700;font-size:10px;">● Connected</span>
+          <span style="color:var(--bulba-light);font-weight:700;font-size:10px;">● Connected</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
           <span>💼 LinkedIn</span>
@@ -433,7 +448,7 @@ Entertain, Enjoy and Make It Your Own!
           <span>✖️ X/Twitter</span>
           <span style="color:#aaa;font-weight:700;font-size:10px;">○ Not connected</span>
         </div>
-        <a href="settings.html" style="color:#00b4a6;font-size:11px;font-weight:600;margin-top:4px;text-decoration:none;">+ Manage connections →</a>
+        <a href="settings.html" style="color:var(--bulba-light);font-size:11px;font-weight:600;margin-top:4px;text-decoration:none;">+ Manage connections →</a>
       </div>
     </div>
     <div class="right-section">
@@ -455,20 +470,20 @@ Entertain, Enjoy and Make It Your Own!
           <span style="font-size:22px;">📸</span>
           <div>
             <div style="font-size:14px;font-weight:700;color:white;">Instagram</div>
-            <div style="font-size:11px;color:#00b4a6;">@raywhitebarossa · Connected</div>
+            <div style="font-size:11px;color:var(--bulba-light);">@raywhitebarossa · Connected</div>
           </div>
         </div>
-        <input type="checkbox" class="platform-check" data-platform="📸 Instagram" style="width:18px;height:18px;accent-color:#00b4a6;cursor:pointer;">
+        <input type="checkbox" class="platform-check" data-platform="📸 Instagram" style="width:18px;height:18px;accent-color:#5FAE82;cursor:pointer;">
       </label>
       <label style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:12px;">
           <span style="font-size:22px;">👍</span>
           <div>
             <div style="font-size:14px;font-weight:700;color:white;">Facebook</div>
-            <div style="font-size:11px;color:#00b4a6;">Ray White Barossa Valley · Connected</div>
+            <div style="font-size:11px;color:var(--bulba-light);">Ray White Barossa Valley · Connected</div>
           </div>
         </div>
-        <input type="checkbox" class="platform-check" data-platform="👍 Facebook" style="width:18px;height:18px;accent-color:#00b4a6;cursor:pointer;">
+        <input type="checkbox" class="platform-check" data-platform="👍 Facebook" style="width:18px;height:18px;accent-color:#5FAE82;cursor:pointer;">
       </label>
       <label style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 16px;cursor:pointer;opacity:0.5;">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -527,7 +542,7 @@ Entertain, Enjoy and Make It Your Own!
     <div style="font-size:60px;margin-bottom:16px;">🎉</div>
     <h2 style="font-size:22px;font-weight:800;color:white;margin-bottom:10px;">Posted Successfully!</h2>
     <p style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:8px;">Your listing has been posted to:</p>
-    <div id="successPlatforms" style="font-size:15px;font-weight:700;color:#00b4a6;margin-bottom:24px;"></div>
+    <div id="successPlatforms" style="font-size:15px;font-weight:700;color:var(--bulba-light);margin-bottom:24px;"></div>
     <div style="display:flex;gap:10px;justify-content:center;">
       <button onclick="document.getElementById('successModal').style.display='none'" style="background:#0a2e1a;color:white;border:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">Done</button>
       <a href="dashboard.html" style="background:rgba(255,255,255,0.08);color:white;border:1px solid rgba(255,255,255,0.15);padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;">Back to Dashboard</a>
@@ -536,6 +551,23 @@ Entertain, Enjoy and Make It Your Own!
 </div>
 
 <script>
+  const SUPABASE_URL='https://gpucbiwbxofllzexbtyy.supabase.co';
+  const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwdWNiaXdieG9mbGx6ZXhidHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3MzQyNjEsImV4cCI6MjEwMTMxMDI2MX0.DAW3PdZmOwtyLO_xi-EOVdx-qm_caK1Zkeb66AVsxp0';
+  const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+  async function logoutUser(){
+    if(!confirm('Log out?'))return;
+    await sb.auth.signOut();
+    window.location.href='login.html';
+  }
+
+  (async()=>{
+    const{data:{session}}=await sb.auth.getSession();
+    if(!session){
+      window.location.href='login.html';
+    }
+  })();
+
   let currentFormat = 'instagram';
   let currentW = 1080, currentH = 1080;
   let currentTemplate = 'classic';
@@ -632,7 +664,7 @@ Entertain, Enjoy and Make It Your Own!
     const h = currentH * scale;
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
-    const photoBg = photos.length > 0 ? `url(${photos[activePhoto]}) center/cover no-repeat` : `linear-gradient(135deg, #2d5a3d 0%, #00b4a6 100%)`;
+    const photoBg = photos.length > 0 ? `url(${photos[activePhoto]}) center/cover no-repeat` : `linear-gradient(135deg, #1F5C30 0%, #8FD9B6 100%)`;
 
     const templates = {
       classic: `
@@ -736,7 +768,7 @@ Entertain, Enjoy and Make It Your Own!
     history.insertBefore(item, history.firstChild);
     const btn = document.querySelector('.btn-generate');
     btn.textContent = '✅ Generated!';
-    btn.style.background = '#00b4a6';
+    btn.style.background = '#5FAE82';
     setTimeout(() => { btn.textContent = '⚡ Generate'; btn.style.background = ''; }, 2000);
   }
 
